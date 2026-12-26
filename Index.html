@@ -8,9 +8,7 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:92px}
-.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px 16px 110px;display:flex;flex-direction:column;background:#335}
-.bg{position:absolute;inset:-4%;background:center/cover;opacity:0;animation:slideshow 24s linear infinite}
-@keyframes slideshow{0%{opacity:0;transform:scale(1)}4%{opacity:1}17%{opacity:1}21%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
+.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px 16px 110px;display:flex;flex-direction:column;background:#335 center/cover;transition:background-image .5s}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 42%,#04101fd9);z-index:1}
 .hero>*{position:relative;z-index:3}
 #fx{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -24,6 +22,7 @@ body{background:#04101f;color:#fff;padding-bottom:92px}
 @keyframes flash{0%,92%,96%,100%{opacity:1}94%,98%{opacity:.25;background:#dbeafeaa}}
 .logo{font-size:26px;font-weight:900;text-shadow:0 2px 14px #000}.logo span{color:#ff7a00}
 .sub{letter-spacing:5px;font-size:11px;text-shadow:0 1px 8px #000}
+.ver{font-size:11px;color:#ffd76a;text-shadow:0 1px 8px #000}
 .search{display:flex;gap:6px;margin:14px 0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.65);border-radius:30px;padding:5px;backdrop-filter:blur(10px)}
 .search input{flex:1;background:transparent;border:0;color:#fff;font-size:16px;padding:8px;outline:0;min-width:0}
 .search input::placeholder{color:#fff}
@@ -51,9 +50,8 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 </head>
 <body>
 <section class="hero" id="hero">
-<div class="bg" id="bg0"></div><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div><div class="bg" id="bg3"></div><div class="bg" id="bg4"></div><div class="bg" id="bg5"></div>
 <div class="shade"></div><div id="fx"></div>
-<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div>
+<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Version 23</div>
 <div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="spacer"></div>
 <div class="toprow">
@@ -66,7 +64,7 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 <div class="card"><h2>◎ Live Radar</h2><p style="color:#bcd7f5">Niederschlag · RainViewer</p><br><div id="map"></div></div>
 <div class="card"><h2>🌡 Atmosphärenparameter für <span id="pname">Saalfeld</span></h2><div class="grid" id="params"></div></div>
 <div class="card"><h2>📋 Lagebericht</h2><p id="report">Daten werden geladen...</p></div>
-<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Pexels</p>
+<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Unsplash</p>
 <nav class="nav"><div><b>⌂<br>Start</b></div><div>◎<br>Radar</div><div>☁<br>Wetter</div><div>≋<br>Sounding</div><div>⚡<br>Zellen</div></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -74,17 +72,16 @@ var map=null,marker=null;
 function el(id){return document.getElementById(id)}
 var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
 function cond(c){return codes[c]||['Wetter','☁️']}
-function P(id){return 'https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=1000'}
-/* Jedes Wetter eigene Bilder, keine Überschneidung */
+function U(id){return 'https://images.unsplash.com/'+id+'?w=1000'}
 var pools={
- sun:[773594,912364,281260,844297,912110,158163,209831,96622],
- partly:[912110,281260,844297,158163,209831,773594,912364,5016602],
- cloud:[5016602,912110,844297,281260,158163,209831,1257860,1108572],
- fog:[167699,1671325,358457,1287145,1365425,167699,1671325,358457],
- rain:[1257860,1108572,2114014,1529360,459451,1257110,2114014,1529360],
- snow:[235621,688660,773594,235621,688660,147760,235621,688660],
- storm:[1162251,1108572,1257110,1162251,1108572,1257110,1162251,1108572],
- hail:[1162251,1257110,235621,1162251,1257110,235621,1162251,1257110]};
+ sun:['photo-1419833173245-f59e1b93f9ee','photo-1500740516770-92bd004b996e','photo-1513002749550-c59d786b8e6c'],
+ partly:['photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1419833173245-f59e1b93f9ee'],
+ cloud:['photo-1534088568595-a066f410bcda','photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c'],
+ fog:['photo-1485236715568-ddc5ee6ca227','photo-1470071459604-3b5ec3a7fe05','photo-1448375240586-882707db888b'],
+ rain:['photo-1428592953211-077101b2021b','photo-1534274988757-a28bf1a57c17','photo-1515694346937-94d85e41e6f0'],
+ snow:['photo-1418985991508-e47386d96a71','photo-1483664852095-d6cc6870702d','photo-1457269449834-928af64c684d'],
+ storm:['photo-1605727216801-e27ce1d0cc28','photo-1468421870903-4df1664ac249','photo-1534088568595-a066f410bcda'],
+ hail:['photo-1605727216801-e27ce1d0cc28','photo-1468421870903-4df1664ac249','photo-1418985991508-e47386d96a71']};
 function kind(code){
  if(code==96||code==99)return 'hail';
  if(code>=95)return 'storm';
@@ -98,17 +95,9 @@ function photo(code,placeName,region){
  var k=kind(code),list=pools[k];
  var h=0,s=(placeName||'')+'|'+(region||''),i;
  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
- var start=h%list.length;
- el('hero').style.backgroundImage="url('"+P(list[start])+"')";
- el('hero').style.backgroundSize='cover';el('hero').style.backgroundPosition='center';
+ el('hero').style.backgroundImage="url('"+U(list[h%list.length])+"')";
  el('fx').className={sun:'sunfx',rain:'rainfx',snow:'snowfx',hail:'hailfx',fog:'fogfx',storm:'stormfx'}[k]||'';
- for(i=0;i<6;i++){
-  var bg=el('bg'+i);
-  bg.style.backgroundImage="url('"+P(list[(start+i)%list.length])+"')";
-  bg.style.animation='none';void bg.offsetWidth;
-  bg.style.animation='';
-  bg.style.animationDelay=((i*4)-24)+'s';
- }}
+}
 function load(lat,lon,name,region){
  el('place').textContent=name;el('pname').textContent=name;el('region').textContent=region||'';
  var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,cape,convective_inhibition,dew_point_2m,boundary_layer_height,wind_speed_850hPa,wind_speed_500hPa&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2';
