@@ -6,33 +6,29 @@
 <title>StormCore by Traute</title>
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
-body{background:#04101f;color:#fff;padding-bottom:96px}
-.hero{position:relative;overflow:hidden;padding:14px 16px 18px;min-height:64vh;background:linear-gradient(180deg,#66798e,#93a5b6 55%,#c2ced8)}
-#glow{position:absolute;inset:0;pointer-events:none}
-.shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.12),transparent 42%,rgba(4,16,31,.88));pointer-events:none}
-.hero>*{position:relative;z-index:2}
-#glow,.shade{z-index:0}
-.logo{font-size:24px;font-weight:900;text-shadow:0 2px 14px #000}.logo span{color:#ff7a00}
-.sub{letter-spacing:5px;font-size:10px;text-shadow:0 1px 8px #000}
-.ver{font-size:11px;color:#ffd76a;font-weight:700;text-shadow:0 1px 8px #000}
-.search{display:flex;gap:6px;margin:10px 0;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);border-radius:30px;padding:5px}
+body{background:#04101f;color:#fff}
+.hero{padding:14px 16px 18px;min-height:58vh;background:linear-gradient(180deg,#66798e,#93a5b6 55%,#33475e)}
+.logo{font-size:24px;font-weight:900}.logo span{color:#ff7a00}
+.sub{letter-spacing:5px;font-size:10px}
+.ver{font-size:11px;color:#ffd76a;font-weight:700}
+.search{display:flex;gap:6px;margin:10px 0;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);border-radius:30px;padding:5px}
 .search input{flex:1;background:transparent;border:0;color:#fff;font-size:16px;padding:7px;outline:0;min-width:0}
 .search input::placeholder{color:#fff}
-button{background:rgba(255,122,0,.92);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:24px;padding:7px 13px;font-weight:700}
-.spacer{height:20vh}
-.glass{background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.55);border-radius:24px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 34px rgba(0,0,0,.35)}
+button{background:#ff7a00;color:#fff;border:0;border-radius:24px;padding:7px 13px;font-weight:700}
+.spacer{height:18vh}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 42%,rgba(255,255,255,.22) 70%,rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.75);border-top:2px solid rgba(255,255,255,.95);border-radius:24px;padding:14px}
 .toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 .left{min-width:0;flex:1}
-h1{font-size:36px;line-height:1.02;overflow-wrap:break-word;color:rgba(255,255,255,.16);-webkit-text-stroke:1.6px rgba(255,255,255,.96);text-shadow:0 4px 20px rgba(0,0,0,.35)}
-.region{text-shadow:0 2px 10px #000;font-size:14px;line-height:1.25;margin-top:4px}
-.live{text-shadow:0 2px 10px #000;font-size:15px;white-space:nowrap}
-.cond,.feel{text-shadow:0 2px 10px #000;font-size:14px;white-space:nowrap}
+h1{font-size:36px;line-height:1.02;overflow-wrap:break-word;color:rgba(255,255,255,.92)}
+.region{font-size:14px;line-height:1.25;margin-top:4px}
+.live{font-size:15px;white-space:nowrap}
+.cond,.feel{font-size:14px;white-space:nowrap}
 .live b{color:#ffb020}
 .tempbox{text-align:right;flex-shrink:0}
-.temp{font-size:66px;font-weight:800;line-height:1;color:rgba(255,255,255,.14);-webkit-text-stroke:2.2px rgba(255,255,255,.98);text-shadow:0 5px 24px rgba(0,0,0,.35)}
-.meta{margin-top:10px;display:flex;gap:12px;white-space:nowrap;font-size:13px;text-shadow:0 2px 10px #000}
-.meta small{color:#dbeafe;text-transform:uppercase;letter-spacing:.5px;font-size:10px;margin-right:4px}
-.meta b{color:rgba(255,176,32,.16);-webkit-text-stroke:1px rgba(255,176,32,.98);font-size:16px}
+.temp{font-size:64px;font-weight:300;line-height:1;color:rgba(255,255,255,.94)}
+.meta{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.55);display:flex;gap:12px;white-space:nowrap;font-size:13px}
+.meta small{color:#eaf4ff;text-transform:uppercase;letter-spacing:.5px;font-size:10px;margin-right:4px}
+.meta b{color:#ffb020;font-size:15px}
 .card{margin:14px;background:#0a2a4d;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:16px}
 .hours{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:4px;font-size:13px}
 .hours div{cursor:pointer;padding:7px 2px;border-radius:12px}
@@ -43,7 +39,7 @@ h1{font-size:36px;line-height:1.02;overflow-wrap:break-word;color:rgba(255,255,2
 .box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 6px;text-align:center}
 .box b{font-size:22px}.box small{display:block;color:#bcd7f5;margin-top:4px}
 .sources{text-align:center;color:#7d9bbd;font-size:11px;margin:18px;line-height:1.6}
-.nav{position:fixed;left:10px;right:10px;bottom:10px;background:rgba(7,28,52,.94);border:1px solid rgba(255,122,0,.55);border-radius:28px;display:flex;justify-content:space-around;padding:12px 4px;font-size:13px;text-align:center;z-index:999}
+.nav{margin:14px;background:#071c34;border:1px solid rgba(255,122,0,.55);border-radius:28px;display:flex;justify-content:space-around;padding:12px 4px;font-size:13px;text-align:center}
 .nav b{color:#ff8a1e}
 #report{line-height:1.5;color:#e2eefb}
 .wide{width:100%;padding:12px;border-radius:16px}
@@ -51,8 +47,7 @@ h1{font-size:36px;line-height:1.02;overflow-wrap:break-word;color:rgba(255,255,2
 </head>
 <body>
 <section class="hero" id="hero">
-<div id="glow"></div><div class="shade"></div>
-<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Final 16 · Glas · DWD Live</div>
+<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Final 18 · Glas · DWD Live</div>
 <div class="search"><input id="q" placeholder="Ort in Deutschland eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="spacer"></div>
 <div class="glass">
@@ -90,19 +85,18 @@ function season(){
  if(sceneMonth>=9&&sceneMonth<=11)return 'autumn';
  return 'winter';}
 function setAmbience(code,hour,cover,isDay){
- var k=kind(code),s=season(),bg,glow;
- if(!isDay){bg='linear-gradient(180deg,#050a22,#101f49 55%,#213763)';glow='radial-gradient(circle at 78% 18%,rgba(245,241,220,.55),transparent 34%),radial-gradient(circle at 50% 34%,rgba(70,110,200,.28),transparent 70%)';}
- else if(k=='fog'){bg='linear-gradient(180deg,#8da0ae,#b9c5cd 55%,#dbe1e5)';glow='radial-gradient(circle at 50% 34%,rgba(240,245,248,.5),transparent 72%)';}
- else if(k=='rain'||k=='storm'||k=='hail'){bg='linear-gradient(180deg,#43536a,#72849c 55%,#abb9c7)';glow='radial-gradient(circle at 50% 30%,rgba(120,150,190,.35),transparent 70%)';}
- else if(k=='snow'){bg='linear-gradient(180deg,#7d97b5,#bccddd 55%,#f0f4f9)';glow='radial-gradient(circle at 50% 30%,rgba(255,255,255,.45),transparent 70%)';}
- else if(cover>=70){bg='linear-gradient(180deg,#66798e,#93a5b6 55%,#c2ced8)';glow='radial-gradient(circle at 50% 30%,rgba(255,255,255,.22),transparent 70%)';}
- else if(hour>=16){bg='linear-gradient(180deg,#2c3a6e,#c05f36 58%,#f4aa5e)';glow='radial-gradient(circle at 72% 38%,rgba(255,190,90,.75),transparent 42%)';}
- else if(hour<9){bg='linear-gradient(180deg,#5d94cf,#c7d9ea 55%,#f7dcab)';glow='radial-gradient(circle at 24% 36%,rgba(255,220,150,.8),transparent 44%)';}
- else if(s=='winter'){bg='linear-gradient(180deg,#5c7a9b,#a5b7c8 55%,#d6e0e9)';glow='radial-gradient(circle at 50% 26%,rgba(255,240,190,.55),transparent 46%)';}
- else if(s=='autumn'){bg='linear-gradient(180deg,#4a6fa5,#c98a4b 72%,#e8b06a)';glow='radial-gradient(circle at 50% 28%,rgba(255,190,100,.65),transparent 48%)';}
- else{bg='linear-gradient(180deg,#2e7fd2,#7db9ea 55%,#d3ecf8)';glow='radial-gradient(circle at 50% 24%,rgba(255,240,170,.85),transparent 46%)';}
+ var k=kind(code),s=season(),bg;
+ if(!isDay)bg='linear-gradient(180deg,#050a22,#101f49 55%,#16294d)';
+ else if(k=='fog')bg='linear-gradient(180deg,#8da0ae,#b9c5cd 55%,#5f7180)';
+ else if(k=='rain'||k=='storm'||k=='hail')bg='linear-gradient(180deg,#43536a,#72849c 55%,#33475e)';
+ else if(k=='snow')bg='linear-gradient(180deg,#7d97b5,#bccddd 55%,#6f879e)';
+ else if(cover>=70)bg='linear-gradient(180deg,#66798e,#93a5b6 55%,#33475e)';
+ else if(hour>=16)bg='linear-gradient(180deg,#2c3a6e,#c05f36 58%,#5a3428)';
+ else if(hour<9)bg='linear-gradient(180deg,#5d94cf,#c7d9ea 55%,#7a8a6a)';
+ else if(s=='winter')bg='linear-gradient(180deg,#5c7a9b,#a5b7c8 55%,#46586a)';
+ else if(s=='autumn')bg='linear-gradient(180deg,#4a6fa5,#c98a4b 72%,#5a4028)';
+ else bg='linear-gradient(180deg,#2e7fd2,#7db9ea 55%,#2e5a7a)';
  el('hero').style.background=bg;
- el('glow').style.background=glow;
  el('cover').textContent=Math.round(cover)+'%';
 }
 function rainChance(code,mm,prob){
