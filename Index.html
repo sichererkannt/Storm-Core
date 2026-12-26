@@ -8,14 +8,9 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:92px}
-.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px;display:flex;flex-direction:column;background:#123}
+.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px;display:flex;flex-direction:column;background:url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1000') center/cover}
 .bg{position:absolute;inset:-4%;background:center/cover;opacity:0;animation:slideshow 16s linear infinite}
-@keyframes slideshow{
- 0%{opacity:0;transform:scale(1)}
- 6%{opacity:1}
- 25%{opacity:1}
- 31%{opacity:0;transform:scale(1.12)}
- 100%{opacity:0;transform:scale(1.12)}}
+@keyframes slideshow{0%{opacity:0;transform:scale(1)}6%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 42%,#04101fd9);z-index:1}
 .hero>*{position:relative;z-index:3}
 #fx{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -55,7 +50,7 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 </style>
 </head>
 <body>
-<section class="hero">
+<section class="hero" id="hero">
 <div class="bg" id="bg0"></div><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div><div class="bg" id="bg3"></div>
 <div class="shade"></div><div id="fx"></div>
 <div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div>
@@ -103,13 +98,14 @@ function photo(code,placeName){
  var h=0,s=placeName||'',i;
  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
  var start=h%4;
+ el('hero').style.backgroundImage="url('"+U(list[start])+"')";
  el('fx').className={sun:'sunfx',rain:'rainfx',snow:'snowfx',hail:'hailfx',fog:'fogfx',storm:'stormfx'}[k]||'';
  for(i=0;i<4;i++){
   var bg=el('bg'+i);
   bg.style.backgroundImage="url('"+U(list[(start+i)%4])+"')";
   bg.style.animation='none';void bg.offsetWidth;
   bg.style.animation='';
-  bg.style.animationDelay=(i*4)+'s';
+  bg.style.animationDelay=((i*4)-16)+'s';
  }}
 function load(lat,lon,name,region){
  el('place').textContent=name;el('pname').textContent=name;el('region').textContent=region||'';
