@@ -8,9 +8,9 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:96px}
-.hero{position:relative;overflow:hidden;padding:14px 16px 22px;background:#335}
-#sky{position:absolute;inset:0;width:100%;height:100%}
-.shade{position:absolute;inset:0;background:linear-gradient(transparent 58%,rgba(4,16,31,.88))}
+.hero{position:relative;overflow:hidden;padding:14px 16px 22px;background:#22384f;min-height:62vh}
+#bg{position:absolute;inset:0;background:center/cover}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.18),transparent 45%,rgba(4,16,31,.9))}
 .hero>*{position:relative;z-index:2}
 .logo{font-size:24px;font-weight:900;text-shadow:0 2px 14px #000}.logo span{color:#ff7a00}
 .sub{letter-spacing:5px;font-size:10px;text-shadow:0 1px 8px #000}
@@ -44,124 +44,98 @@ h1{font-size:38px;line-height:1.02;text-shadow:0 3px 18px #000}
 </head>
 <body>
 <section class="hero">
-<canvas id="sky" width="900" height="1200"></canvas><div class="shade"></div>
-<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Version 31</div>
+<div id="bg"></div><div class="shade"></div>
+<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Final</div>
 <div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="spacer"></div>
 <div class="toprow">
-<div><h1 id="place">Saalfeld</h1><div class="region" id="region">Thüringen</div><div class="live">● <b>Live</b> <span id="clock"></span></div></div>
+<div><h1 id="place">Saalfeld</h1><div class="region" id="region">Thüringen, Deutschland</div><div class="live">● <b>Live</b> <span id="clock"></span></div></div>
 <div class="tempbox"><div class="temp" id="temp">--°</div><div class="cond" id="cond">Lädt...</div><div class="feel" id="feel"></div></div>
 </div>
 <div class="meta"><span><small>Wind</small><b id="wind">-- km/h</b></span><span><small>Feuchtigkeit</small><b id="hum">--%</b></span></div>
 </section>
-<div class="card"><p style="color:#bcd7f5;margin-bottom:8px">Stunde antippen, Bild oben passt sich an:</p><div class="hours" id="hours"></div></div>
+<div class="card"><p style="color:#bcd7f5;margin-bottom:8px">Stunde antippen, Foto oben passt sich an:</p><div class="hours" id="hours"></div></div>
 <div class="card"><h2>◎ Live Radar</h2><p style="color:#bcd7f5">Niederschlag · RainViewer</p><br><div id="map"></div></div>
 <div class="card"><h2>🌡 Atmosphärenparameter für <span id="pname">Saalfeld</span></h2><div class="grid" id="params"></div></div>
 <div class="card"><h2>📋 Lagebericht</h2><p id="report">Daten werden geladen...</p></div>
-<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende</p>
+<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap · Fotos: Wikimedia Commons / Unsplash</p>
 <nav class="nav"><div><b>⌂<br>Start</b></div><div>◎<br>Radar</div><div>☁<br>Wetter</div><div>≋<br>Sounding</div><div>⚡<br>Zellen</div></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-var map=null,marker=null,curPlace='',curRegion='';
+var map=null,marker=null,curPlace='',curRegion='',photoCache={};
 function el(id){return document.getElementById(id)}
-var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
-function cond(c){return codes[c]||['Wetter','☁️']}
+var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],56:['Gefrierender Niesel','🌧️'],57:['Gefrierender Niesel','🌧️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],66:['Gefrierender Regen','🌧️'],67:['Gefrierender Regen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],77:['Schneegriesel','🌨️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],85:['Schneeschauer','🌨️'],86:['Schneeschauer','🌨️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
+function cond(c){return codes[c]||['Bewölkt','☁️']}
 function kind(code){
  if(code==96||code==99)return 'hail';
  if(code>=95)return 'storm';
- if(code>=71&&code<80)return 'snow';
+ if((code>=71&&code<=77)||code==85||code==86)return 'snow';
  if(code>=51)return 'rain';
  if(code==45||code==48)return 'fog';
  if(code==0)return 'sun';
  if(code==1||code==2)return 'partly';
  return 'cloud';}
-function seedRand(seed){var s=seed||1;return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;}}
-function drawSky(code,hour){
- var k=kind(code),cv=el('sky'),x=cv.getContext('2d'),W=cv.width,H=cv.height,i,j;
- var h=0,s=curPlace+'|'+curRegion;
- for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
- var rnd=seedRand(h+hour*131+code*17);
- var night=(hour<6||hour>=21),evening=(hour>=17&&hour<21),morning=(hour>=6&&hour<9);
- var top,mid,bot;
- if(night){top='#060b24';mid='#10204a';bot='#1d335f';}
- else if(evening){top='#2b3a6b';mid='#b85c38';bot='#f2a65a';}
- else if(morning){top='#5b8fc9';mid='#c9d9e8';bot='#f6d9a8';}
- else{top='#2f7fd0';mid='#7db8e8';bot='#cfe8f7';}
- if(k=='cloud'||k=='rain'||k=='storm'||k=='hail'){top=night?'#0a0f1e':'#46566b';mid=night?'#16203a':'#74859c';bot=night?'#22304d':'#a8b6c4';}
- if(k=='fog'){top='#8fa0ae';mid='#b8c4cc';bot='#d8dee2';}
- if(k=='snow'){top='#7d97b5';mid='#b9c9da';bot='#eef3f8';}
- var g=x.createLinearGradient(0,0,0,H);
- g.addColorStop(0,top);g.addColorStop(.55,mid);g.addColorStop(1,bot);
- x.fillStyle=g;x.fillRect(0,0,W,H);
- if(night&&(k=='sun'||k=='partly')){
-  x.fillStyle='#fff';
-  for(i=0;i<150;i++){x.globalAlpha=.35+rnd()*.65;x.beginPath();x.arc(rnd()*W,rnd()*H*.62,1+rnd()*2,0,7);x.fill();}
-  x.globalAlpha=1;
-  x.fillStyle='#f4f1de';x.beginPath();x.arc(W*.78,H*.2,52,0,7);x.fill();
-  x.fillStyle=top;x.beginPath();x.arc(W*.78+34,H*.2-14,46,0,7);x.fill();
- }
- if(!night&&(k=='sun'||k=='partly')){
-  var t=Math.max(0,Math.min(1,(hour-6)/12));
-  var sunX=W*(.15+.7*t),sunY=H*(.42-.28*Math.sin(Math.PI*t));
-  var sg=x.createRadialGradient(sunX,sunY,10,sunX,sunY,270);
-  sg.addColorStop(0,'rgba(255,236,160,.95)');sg.addColorStop(.25,'rgba(255,205,80,.5)');sg.addColorStop(1,'rgba(255,205,80,0)');
-  x.fillStyle=sg;x.fillRect(0,0,W,H);
-  x.fillStyle='#ffd94d';x.beginPath();x.arc(sunX,sunY,58,0,7);x.fill();
- }
- var cloudCount={sun:2,partly:7,cloud:16,fog:4,rain:14,snow:12,storm:15,hail:15}[k];
- var dark=(k=='cloud'||k=='rain'||k=='storm'||k=='hail');
- for(i=0;i<cloudCount;i++){
-  var cx=rnd()*W,cy=40+rnd()*H*.52,scale=.7+rnd()*1.5;
-  var shade=dark?(night?30:72+Math.floor(rnd()*48)):(night?76:238);
-  x.fillStyle='rgba('+shade+','+(shade+6)+','+(shade+14)+','+(dark?.9:.94)+')';
-  for(j=0;j<7;j++){
-   x.beginPath();
-   x.ellipse(cx+(j-3)*55*scale,cy+(rnd()-.5)*34*scale,(72+rnd()*55)*scale,(38+rnd()*28)*scale,0,0,7);
-   x.fill();
-  }
- }
- if(k=='rain'||k=='storm'||k=='hail'){
-  x.strokeStyle='rgba(195,228,255,.8)';x.lineWidth=3;x.lineCap='round';
-  for(i=0;i<230;i++){var rx=rnd()*W,ry=rnd()*H;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-13,ry+50);x.stroke();}
- }
- if(k=='snow'||k=='hail'){
-  x.fillStyle='rgba(255,255,255,.96)';
-  for(i=0;i<270;i++){x.beginPath();x.arc(rnd()*W,rnd()*H,2+rnd()*5,0,7);x.fill();}
- }
- if(k=='storm'||k=='hail'){
-  var bx=W*(.32+rnd()*.36),by=H*.27;
-  x.fillStyle='#ffe45e';x.strokeStyle='#fff3a0';x.lineWidth=4;
-  x.beginPath();
-  x.moveTo(bx,by);x.lineTo(bx-55,by+190);x.lineTo(bx+8,by+190);x.lineTo(bx-78,by+390);x.lineTo(bx+92,by+150);x.lineTo(bx+22,by+150);x.lineTo(bx+82,by);
-  x.closePath();x.fill();x.stroke();
- }
- if(k=='fog'){
-  for(i=0;i<9;i++){
-   x.fillStyle='rgba(242,246,249,'+(.3+rnd()*.3)+')';
-   x.beginPath();x.ellipse(W/2,H*(.24+i*.09),W*.78,52+rnd()*42,0,0,7);x.fill();
-  }
- }
- x.fillStyle=night?'rgba(8,18,36,.92)':(k=='snow'?'rgba(230,238,246,.95)':'rgba(38,74,52,.88)');
- x.beginPath();x.moveTo(0,H);
- for(i=0;i<=10;i++){x.lineTo(W*i/10,H*.9-Math.sin(i*1.25+(h%7))*34-rnd()*20);}
- x.lineTo(W,H);x.closePath();x.fill();
+var searchWords={sun:'blue sky sunshine landscape',partly:'clouds blue sky landscape',cloud:'overcast cloudy sky landscape',fog:'fog mist landscape',rain:'rain street wet',snow:'snowfall winter landscape',storm:'thunderstorm lightning',hail:'hailstorm hail'};
+var fall={sun:'photo-1504608524841-42fe6f032b4b',partly:'photo-1504608524841-42fe6f032b4b',cloud:'photo-1534088568595-a066f410bcda',fog:'photo-1470071459604-3b5ec3a7fe05',rain:'photo-1428592953211-077101b2021b',snow:'photo-1418985991508-e47386d96a71',storm:'photo-1605727216801-e27ce1d0cc28',hail:'photo-1605727216801-e27ce1d0cc28'};
+function hashStr(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+function setBg(url,hour){
+ var im=new Image();
+ im.onload=function(){el('bg').style.backgroundImage="url('"+url+"')";};
+ im.src=url;
+ el('bg').style.filter='brightness('+((hour<6||hour>=21)?.62:(hour>=17?.88:1))+')';
+}
+function photo(code,hour){
+ var k=kind(code),h=hashStr(curPlace+'|'+curRegion+'|'+k+'|'+hour);
+ setBg('https://images.unsplash.com/'+fall[k]+'?w=1000',hour);
+ function use(list){if(list&&list.length)setBg(list[h%list.length],hour);}
+ if(photoCache[k]){use(photoCache[k]);return;}
+ var url='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch='+encodeURIComponent(searchWords[k]+' filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=1000';
+ fetch(url).then(function(r){return r.json()}).then(function(j){
+  var pages=(j.query&&j.query.pages)?Object.values(j.query.pages):[],list=[];
+  pages.forEach(function(p){var ii=p.imageinfo&&p.imageinfo[0];
+   if(ii&&ii.thumburl&&ii.mime=='image/jpeg'&&ii.width>=800&&ii.height>=500)list.push(ii.thumburl);});
+  photoCache[k]=list;use(list);
+ }).catch(function(){});
+}
+function rainChance(code,mm,prob){
+ var base=0;
+ if(code>=95)base=85;
+ else if(code>=80&&code<=82)base=65;
+ else if((code>=71&&code<=77)||code==85||code==86)base=75;
+ else if(code>=61)base=85;
+ else if(code>=51)base=65;
+ if(mm>2)base=Math.max(base,95);
+ else if(mm>0.5)base=Math.max(base,85);
+ else if(mm>0.1)base=Math.max(base,70);
+ else if(mm>0)base=Math.max(base,50);
+ if(prob!=null)base=Math.max(base,prob);
+ return Math.min(100,base);
 }
 function load(lat,lon,name,region){
  curPlace=name;curRegion=region||'';
  el('place').textContent=name;el('pname').textContent=name;el('region').textContent=region||'';
- var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,cape,convective_inhibition,dew_point_2m,boundary_layer_height,wind_speed_850hPa,wind_speed_500hPa&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2';
+ el('cond').textContent='Lädt...';
+ var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation&hourly=temperature_2m,precipitation,precipitation_probability,weather_code,cape,convective_inhibition,dew_point_2m,boundary_layer_height,wind_speed_850hPa,wind_speed_500hPa&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3';
  fetch(url).then(function(r){return r.json()}).then(function(d){
-  var c=d.current,t=cond(c.weather_code),now=new Date().getHours();
-  drawSky(c.weather_code,now);
+  var c=d.current,t=cond(c.weather_code);
+  var now=d.hourly.time.indexOf(c.time.slice(0,13)+':00');
+  if(now<0)now=new Date().getHours();
+  var hour=parseInt(c.time.slice(11,13),10);
+  var dayIndex=Math.floor(now/24);
+  photo(c.weather_code,hour);
   el('temp').textContent=Math.round(c.temperature_2m)+'°';
-  el('cond').textContent=t[1]+' '+t[0]+' · '+now+' Uhr';
-  el('feel').textContent='Gefühlt '+Math.round(c.apparent_temperature)+'° · H: '+Math.round(d.daily.temperature_2m_max[0])+'° T: '+Math.round(d.daily.temperature_2m_min[0])+'°';
+  el('cond').textContent=t[1]+' '+t[0]+' · '+hour+' Uhr';
+  el('feel').textContent='Gefühlt '+Math.round(c.apparent_temperature)+'° · H: '+Math.round(d.daily.temperature_2m_max[dayIndex])+'° T: '+Math.round(d.daily.temperature_2m_min[dayIndex])+'°';
   el('wind').textContent=Math.round(c.wind_speed_10m)+' km/h';
   el('hum').textContent=c.relative_humidity_2m+'%';
-  el('clock').textContent='· '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
-  var hh='',i,k,code,temp;
-  for(i=0;i<6;i++){k=now+i;code=(i==0?c.weather_code:d.hourly.weather_code[k]);temp=(i==0?c.temperature_2m:d.hourly.temperature_2m[k]);
-   hh+='<div class="'+(i==0?'on':'')+'" onclick="pickHour(this,'+code+','+(k%24)+','+Math.round(temp)+')">'+(i==0?'Jetzt':(k%24)+' Uhr')+'<br>'+cond(code)[1]+'<br><b>'+Math.round(temp)+'°</b><br><span class="rain">Regen '+(d.hourly.precipitation_probability[k]||0)+'%</span></div>';}
+  el('clock').textContent='· '+c.time.slice(11,16)+' Uhr Ortszeit';
+  var hh='',i,k,code,temp,mm,chance,hhour;
+  for(i=0;i<6;i++){k=now+i;hhour=parseInt(d.hourly.time[k].slice(11,13),10);
+   code=(i==0?c.weather_code:d.hourly.weather_code[k]);
+   temp=(i==0?c.temperature_2m:d.hourly.temperature_2m[k]);
+   mm=(i==0&&c.precipitation!=null)?Math.max(c.precipitation,d.hourly.precipitation[k]||0):(d.hourly.precipitation[k]||0);
+   chance=rainChance(code,mm,d.hourly.precipitation_probability?d.hourly.precipitation_probability[k]:null);
+   hh+='<div class="'+(i==0?'on':'')+'" onclick="pickHour(this,'+code+','+hhour+','+Math.round(temp)+')">'+(i==0?'Jetzt':hhour+' Uhr')+'<br>'+cond(code)[1]+'<br><b>'+Math.round(temp)+'°</b><br><span class="rain">Regen '+chance+'%</span><br><span class="rain">'+mm.toFixed(1).replace('.',',')+' mm</span></div>';}
   el('hours').innerHTML=hh;
   var cape=Math.min(6000,Math.max(0,Math.round(d.hourly.cape[now]||0)));
   var cinRaw=Math.round(d.hourly.convective_inhibition[now]||0);
@@ -172,7 +146,7 @@ function load(lat,lon,name,region){
   var s6=Math.round(Math.abs((d.hourly.wind_speed_500hPa[now]||0)-c.wind_speed_10m)/1.852);
   var rows=[['SBCAPE',cape,'J/kg'],['MLCAPE',cape,'J/kg'],['MUCAPE',cape,'J/kg'],['CIN',cin,'J/kg'],['LCL-Höhe',lcl,'m'],['Taupunkt',dew,'°C'],['Scherung 0-1 km',s1,'kt'],['Scherung 0-6 km',s6,'kt'],['Grenzschicht',Math.round(d.hourly.boundary_layer_height[now]||0),'m']];
   el('params').innerHTML=rows.map(function(x){return '<div class="box"><b>'+x[1]+'</b> '+x[2]+'<small>'+x[0]+'</small></div>'}).join('');
-  el('report').textContent=name+' und Umgebung: '+t[0]+' bei '+Math.round(c.temperature_2m)+' °C, gefühlt '+Math.round(c.apparent_temperature)+' °C. Wind '+Math.round(c.wind_speed_10m)+' km/h, Feuchtigkeit '+c.relative_humidity_2m+' %. CAPE '+cape+' J/kg, CIN '+cin+' J/kg. '+(cape>800?'Gewitterpotenzial vorhanden.':'Keine nennenswerte Gewittertätigkeit zu erwarten.');
+  el('report').textContent=name+(region?', '+region:'')+': '+t[0]+' bei '+Math.round(c.temperature_2m)+' °C, gefühlt '+Math.round(c.apparent_temperature)+' °C, '+c.time.slice(11,16)+' Uhr Ortszeit. Wind '+Math.round(c.wind_speed_10m)+' km/h, Feuchtigkeit '+c.relative_humidity_2m+' %. CAPE '+cape+' J/kg, CIN '+cin+' J/kg. '+(cape>800?'Gewitterpotenzial vorhanden.':'Keine nennenswerte Gewittertätigkeit zu erwarten.');
   try{
    if(!map){map=L.map('map').setView([lat,lon],8);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
@@ -180,28 +154,35 @@ function load(lat,lon,name,region){
      var f=rv.radar.past[rv.radar.past.length-1];
      L.tileLayer(rv.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.75}).addTo(map);});
    }else{map.setView([lat,lon],8);}
-   if(marker)marker.remove();marker=L.marker([lat,lon]).addTo(map);
+   if(marker)marker.remove();marker=L.marker([lat,lon]).addTo(map).bindPopup(name);
   }catch(e){}
  }).catch(function(e){el('cond').textContent='Fehler: '+e.message;});
 }
 function pickHour(elm,code,hour,temp){
  var all=el('hours').children,i;
  for(i=0;i<all.length;i++)all[i].className='';
- elm.className='on';drawSky(code,hour);
+ elm.className='on';photo(code,hour);
  el('temp').textContent=temp+'°';
  el('cond').textContent=cond(code)[1]+' '+cond(code)[0]+' · '+hour+' Uhr';
  window.scrollTo(0,0);
 }
 function searchPlace(){
  var q=el('q').value.trim();if(!q)return;
- fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')
+ fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=5&language=de')
  .then(function(r){return r.json()}).then(function(j){
-  if(j.results){var r=j.results[0];load(r.latitude,r.longitude,r.name,r.admin1||r.admin2||r.country);}
+  if(j.results&&j.results.length){var r=j.results[0];
+   load(r.latitude,r.longitude,r.name,[r.admin1,r.country].filter(Boolean).join(', '));}
   else alert('Ort nicht gefunden');});}
-function gps(){navigator.geolocation.getCurrentPosition(function(p){load(p.coords.latitude,p.coords.longitude,'Mein Standort','GPS')});}
+function gps(){
+ navigator.geolocation.getCurrentPosition(function(p){
+  fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+p.coords.latitude+'&longitude='+p.coords.longitude+'&localityLanguage=de')
+  .then(function(r){return r.json()}).then(function(j){
+   load(p.coords.latitude,p.coords.longitude,j.city||j.locality||'Mein Standort',[j.principalSubdivision,j.countryName].filter(Boolean).join(', '));
+  }).catch(function(){load(p.coords.latitude,p.coords.longitude,'Mein Standort','GPS');});
+ });}
 el('q').addEventListener('keydown',function(e){if(e.key=='Enter')searchPlace();});
-curPlace='Saalfeld';curRegion='Thüringen';drawSky(3,new Date().getHours());
-load(50.65,11.35,'Saalfeld','Thüringen');
+curPlace='Saalfeld';curRegion='Thüringen, Deutschland';
+load(50.65,11.35,'Saalfeld','Thüringen, Deutschland');
 </script>
 </body>
 </html>
