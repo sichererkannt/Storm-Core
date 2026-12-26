@@ -8,13 +8,9 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:92px}
-.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px 16px 110px;display:flex;flex-direction:column;background:url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1000') center/cover}
-.bg{position:absolute;inset:-4%;background:center/cover;opacity:0;animation:slideshow 16s linear infinite}
-.hero.cloud .bg{filter:grayscale(.5) brightness(.78)}
-.hero.rain .bg{filter:brightness(.65) saturate(.8)}
-.hero.fog .bg{filter:grayscale(.4) brightness(1.05) contrast(.85)}
-.hero.storm .bg,.hero.hail .bg{filter:brightness(.7) contrast(1.15)}
-@keyframes slideshow{0%{opacity:0;transform:scale(1)}6%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
+.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px 16px 110px;display:flex;flex-direction:column;background:#335}
+.bg{position:absolute;inset:-4%;background:center/cover;opacity:0;animation:slideshow 24s linear infinite}
+@keyframes slideshow{0%{opacity:0;transform:scale(1)}4%{opacity:1}17%{opacity:1}21%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 42%,#04101fd9);z-index:1}
 .hero>*{position:relative;z-index:3}
 #fx{position:absolute;inset:0;z-index:2;pointer-events:none}
@@ -54,14 +50,14 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 </style>
 </head>
 <body>
-<section class="hero cloud" id="hero">
-<div class="bg" id="bg0"></div><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div><div class="bg" id="bg3"></div>
+<section class="hero" id="hero">
+<div class="bg" id="bg0"></div><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div><div class="bg" id="bg3"></div><div class="bg" id="bg4"></div><div class="bg" id="bg5"></div>
 <div class="shade"></div><div id="fx"></div>
 <div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div>
 <div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="spacer"></div>
 <div class="toprow">
-<div><h1 id="place">Saalfeld</h1><div class="region" id="region">Landkreis Saalfeld-Rudolstadt</div><div class="live">● <b>Live</b> <span id="clock"></span></div></div>
+<div><h1 id="place">Saalfeld</h1><div class="region" id="region">Thüringen</div><div class="live">● <b>Live</b> <span id="clock"></span></div></div>
 <div class="tempbox"><div class="temp" id="temp">--°</div><div class="cond" id="cond">Lädt...</div><div class="feel" id="feel"></div></div>
 </div>
 <div class="meta"><span><small>Wind</small><b id="wind">-- km/h</b></span><span><small>Feuchtigkeit</small><b id="hum">--%</b></span></div>
@@ -70,7 +66,7 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 <div class="card"><h2>◎ Live Radar</h2><p style="color:#bcd7f5">Niederschlag · RainViewer</p><br><div id="map"></div></div>
 <div class="card"><h2>🌡 Atmosphärenparameter für <span id="pname">Saalfeld</span></h2><div class="grid" id="params"></div></div>
 <div class="card"><h2>📋 Lagebericht</h2><p id="report">Daten werden geladen...</p></div>
-<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Unsplash</p>
+<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Pexels</p>
 <nav class="nav"><div><b>⌂<br>Start</b></div><div>◎<br>Radar</div><div>☁<br>Wetter</div><div>≋<br>Sounding</div><div>⚡<br>Zellen</div></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -78,16 +74,17 @@ var map=null,marker=null;
 function el(id){return document.getElementById(id)}
 var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
 function cond(c){return codes[c]||['Wetter','☁️']}
-function U(id){return 'https://images.unsplash.com/'+id+'?w=1000'}
+function P(id){return 'https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=1000'}
+/* Jedes Wetter eigene Bilder, keine Überschneidung */
 var pools={
- sun:['photo-1419833173245-f59e1b93f9ee','photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1500740516770-92bd004b996e'],
- partly:['photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1419833173245-f59e1b93f9ee','photo-1534088568595-a066f410bcda'],
- cloud:['photo-1534088568595-a066f410bcda','photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1470071459604-3b5ec3a7fe05'],
- fog:['photo-1485236715568-ddc5ee6ca227','photo-1470071459604-3b5ec3a7fe05','photo-1448375240586-882707db888b','photo-1534088568595-a066f410bcda'],
- rain:['photo-1428592953211-077101b2021b','photo-1534274988757-a28bf1a57c17','photo-1515694346937-94d85e41e6f0','photo-1534088568595-a066f410bcda'],
- snow:['photo-1418985991508-e47386d96a71','photo-1483664852095-d6cc6870702d','photo-1457269449834-928af64c684d','photo-1477601263568-180e2c6d046e'],
- storm:['photo-1605727216801-e27ce1d0cc28','photo-1468421870903-4df1664ac249','photo-1534088568595-a066f410bcda','photo-1504608524841-42fe6f032b4b'],
- hail:['photo-1605727216801-e27ce1d0cc28','photo-1468421870903-4df1664ac249','photo-1418985991508-e47386d96a71','photo-1534088568595-a066f410bcda']};
+ sun:[773594,912364,281260,844297,912110,158163,209831,96622],
+ partly:[912110,281260,844297,158163,209831,773594,912364,5016602],
+ cloud:[5016602,912110,844297,281260,158163,209831,1257860,1108572],
+ fog:[167699,1671325,358457,1287145,1365425,167699,1671325,358457],
+ rain:[1257860,1108572,2114014,1529360,459451,1257110,2114014,1529360],
+ snow:[235621,688660,773594,235621,688660,147760,235621,688660],
+ storm:[1162251,1108572,1257110,1162251,1108572,1257110,1162251,1108572],
+ hail:[1162251,1257110,235621,1162251,1257110,235621,1162251,1257110]};
 function kind(code){
  if(code==96||code==99)return 'hail';
  if(code>=95)return 'storm';
@@ -97,27 +94,27 @@ function kind(code){
  if(code==0)return 'sun';
  if(code==1||code==2)return 'partly';
  return 'cloud';}
-function photo(code,placeName){
+function photo(code,placeName,region){
  var k=kind(code),list=pools[k];
- var h=0,s=placeName||'',i;
+ var h=0,s=(placeName||'')+'|'+(region||''),i;
  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
- var start=h%4;
- el('hero').className='hero '+k;
- el('hero').style.backgroundImage="url('"+U(list[start])+"')";
+ var start=h%list.length;
+ el('hero').style.backgroundImage="url('"+P(list[start])+"')";
+ el('hero').style.backgroundSize='cover';el('hero').style.backgroundPosition='center';
  el('fx').className={sun:'sunfx',rain:'rainfx',snow:'snowfx',hail:'hailfx',fog:'fogfx',storm:'stormfx'}[k]||'';
- for(i=0;i<4;i++){
+ for(i=0;i<6;i++){
   var bg=el('bg'+i);
-  bg.style.backgroundImage="url('"+U(list[(start+i)%4])+"')";
+  bg.style.backgroundImage="url('"+P(list[(start+i)%list.length])+"')";
   bg.style.animation='none';void bg.offsetWidth;
   bg.style.animation='';
-  bg.style.animationDelay=((i*4)-16)+'s';
+  bg.style.animationDelay=((i*4)-24)+'s';
  }}
 function load(lat,lon,name,region){
  el('place').textContent=name;el('pname').textContent=name;el('region').textContent=region||'';
  var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,cape,convective_inhibition,dew_point_2m,boundary_layer_height,wind_speed_850hPa,wind_speed_500hPa&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2';
  fetch(url).then(function(r){return r.json()}).then(function(d){
   var c=d.current,t=cond(c.weather_code);
-  photo(c.weather_code,name+(region||''));
+  photo(c.weather_code,name,region);
   el('temp').textContent=Math.round(c.temperature_2m)+'°';
   el('cond').textContent=t[1]+' '+t[0];
   el('feel').textContent='Gefühlt '+Math.round(c.apparent_temperature)+'° · H: '+Math.round(d.daily.temperature_2m_max[0])+'° T: '+Math.round(d.daily.temperature_2m_min[0])+'°';
@@ -152,12 +149,12 @@ function searchPlace(){
  var q=el('q').value.trim();if(!q)return;
  fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')
  .then(function(r){return r.json()}).then(function(j){
-  if(j.results){var r=j.results[0];load(r.latitude,r.longitude,r.name,r.admin2||r.admin1||r.country);}
+  if(j.results){var r=j.results[0];load(r.latitude,r.longitude,r.name,r.admin1||r.admin2||r.country);}
   else alert('Ort nicht gefunden');});}
 function gps(){navigator.geolocation.getCurrentPosition(function(p){load(p.coords.latitude,p.coords.longitude,'Mein Standort','GPS')});}
 el('q').addEventListener('keydown',function(e){if(e.key=='Enter')searchPlace();});
-photo(3,'Saalfeld');
-load(50.65,11.35,'Saalfeld','Landkreis Saalfeld-Rudolstadt');
+photo(3,'Saalfeld','Thüringen');
+load(50.65,11.35,'Saalfeld','Thüringen');
 </script>
 </body>
 </html>
