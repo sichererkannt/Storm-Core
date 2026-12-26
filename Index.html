@@ -79,7 +79,6 @@ function el(id){return document.getElementById(id)}
 var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
 function cond(c){return codes[c]||['Wetter','☁️']}
 function U(id){return 'https://images.unsplash.com/'+id+'?w=1000'}
-/* Nur Wetterbilder: Himmel, Wolken, Regen, Blitz, Schnee, Nebel */
 var pools={
  sun:['photo-1419833173245-f59e1b93f9ee','photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1500740516770-92bd004b996e'],
  partly:['photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1419833173245-f59e1b93f9ee','photo-1534088568595-a066f410bcda'],
