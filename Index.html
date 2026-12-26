@@ -8,14 +8,14 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:92px}
-.hero{position:relative;overflow:hidden;min-height:500px;background:linear-gradient(#04101f55,#04101fee),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200') center/cover;padding:18px;display:flex;flex-direction:column}
+.hero{position:relative;overflow:hidden;min-height:520px;background:linear-gradient(#04101f33 40%,#04101fd9),url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400') center/cover;padding:18px;display:flex;flex-direction:column}
 .hero>*{position:relative;z-index:2}
 #fx{position:absolute;inset:0;z-index:1;pointer-events:none}
 .rainfx{background:repeating-linear-gradient(105deg,transparent 0 18px,#bfe3ff55 18px 19px,transparent 19px 36px);animation:fall .35s linear infinite}
 .snowfx{background-image:radial-gradient(#fff 2px,transparent 3px),radial-gradient(#fff 1.5px,transparent 2.5px);background-size:90px 90px,60px 60px;animation:fall 3s linear infinite}
 .sunfx{background:radial-gradient(circle at 85% 15%,#ffd76a99,transparent 45%)}
 .partlyfx{background:radial-gradient(circle at 85% 12%,#ffd76a77,transparent 40%),radial-gradient(ellipse at 25% 18%,#ffffff66,transparent 45%)}
-.cloudfx{background:linear-gradient(#5b6b7d88,#04101f66)}
+.cloudfx{background:linear-gradient(#5b6b7d66,#04101f55)}
 .fogfx{background:linear-gradient(#ffffff55,#ffffff22 55%,transparent);animation:fog 6s ease-in-out infinite alternate}
 .stormfx{background:linear-gradient(#1e103a99,#04101f88);animation:flash 5s infinite}
 @keyframes fall{to{background-position:30px 120px}}
@@ -23,23 +23,20 @@ body{background:#04101f;color:#fff;padding-bottom:92px}
 @keyframes flash{0%,92%,96%,100%{opacity:1}94%,98%{opacity:.35;background:#dbeafeaa}}
 .logo{font-size:27px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 14px #000}.logo span{color:#ff7a00}
 .sub{letter-spacing:5px;color:#dbeafe;font-size:11px;text-shadow:0 1px 8px #000}
-.search{display:flex;gap:8px;margin:18px 0;background:#04101f66;border:1px solid #ffffff66;border-radius:30px;padding:6px;backdrop-filter:blur(12px)}
+.search{display:flex;gap:8px;margin:18px 0;background:#04101f55;border:1px solid #ffffff55;border-radius:30px;padding:6px;backdrop-filter:blur(10px)}
 .search input{flex:1;background:transparent;border:0;color:#fff;font-size:17px;padding:10px;outline:0;min-width:0}
 .search input::placeholder{color:#dbeafe}
 button{background:#ff7a00;color:#fff;border:0;border-radius:24px;padding:10px 16px;font-weight:700}
-.spacer{flex:1;min-height:90px}
-.glass{background:linear-gradient(145deg,#04101fb8,#0a2a4d99);border:1px solid #ffffff44;border-radius:26px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 16px 40px #000a}
-.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-h1{font-size:38px;line-height:1.05;text-shadow:0 2px 12px #000}
-.region{color:#bcd7f5;margin-top:4px}
-.live{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#ffffff1c;border:1px solid #ffffff33;border-radius:20px;padding:5px 11px;font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;background:#ffb020;box-shadow:0 0 10px #ffb020}
-.tempbox{text-align:right}.temp{font-size:62px;font-weight:300;line-height:1;text-shadow:0 2px 12px #000}
-.cond{font-size:17px;margin-top:2px}.feel{color:#bcd7f5;font-size:13px;margin-top:4px}
-.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-.chip{background:#ffffff14;border:1px solid #ffffff2b;border-radius:18px;padding:11px 13px}
-.chip small{display:block;color:#9fc3e8;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
-.chip b{font-size:19px}
+.spacer{flex:1}
+.toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font-size:44px;line-height:1.02;text-shadow:0 3px 18px #000}
+.region{color:#e6f0fb;margin-top:5px;text-shadow:0 2px 10px #000}
+.live{margin-top:8px;font-size:14px;text-shadow:0 2px 10px #000}.live b{color:#ffb020}
+.tempbox{text-align:right}.temp{font-size:72px;font-weight:300;line-height:1;text-shadow:0 3px 18px #000}
+.cond{font-size:18px;text-shadow:0 2px 10px #000}
+.feel{color:#dbeafe;font-size:13px;margin-top:3px;text-shadow:0 2px 10px #000}
+.meta{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff44;font-size:15px;text-shadow:0 2px 10px #000;display:flex;gap:22px;flex-wrap:wrap}
+.meta small{color:#bcd7f5;text-transform:uppercase;letter-spacing:1px;font-size:11px;margin-right:6px}
 .card{margin:14px;background:linear-gradient(145deg,#0a2a4d,#06182e);border:1px solid #2b5b8f;border-radius:22px;padding:16px;box-shadow:0 10px 30px #0008}
 .hours{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:4px;font-size:13px}
 .hours b{font-size:20px}.rain{color:#38bdf8}
@@ -50,6 +47,7 @@ h1{font-size:38px;line-height:1.05;text-shadow:0 2px 12px #000}
 .nav{position:fixed;left:10px;right:10px;bottom:10px;background:#071c34ee;border:1px solid #ff7a0066;border-radius:28px;display:flex;justify-content:space-around;padding:12px 4px;font-size:13px;text-align:center;z-index:999}
 .nav b{color:#ff8a1e}
 #report{line-height:1.5;color:#e2eefb}
+.sources{text-align:center;color:#7d9bbd;font-size:11px;margin:18px 14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -57,54 +55,47 @@ h1{font-size:38px;line-height:1.05;text-shadow:0 2px 12px #000}
 <div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div>
 <div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="spacer"></div>
-<div class="glass">
 <div class="toprow">
 <div><h1 id="name">Saalfeld</h1><div class="region" id="region">Landkreis Saalfeld-Rudolstadt</div>
-<div class="live"><span class="dot"></span> Live · <span id="time"></span></div></div>
+<div class="live">● <b>Live</b> · <span id="time"></span></div></div>
 <div class="tempbox"><div class="temp" id="temp">--°</div><div class="cond" id="cond">Lädt...</div><div class="feel" id="feel"></div></div>
 </div>
-<div class="chips">
-<div class="chip"><small>Wind</small><b id="wind">-- km/h</b></div>
-<div class="chip"><small>Feuchtigkeit</small><b id="hum">--%</b></div>
-</div>
-</div>
+<div class="meta"><span><small>Wind</small><b id="wind">-- km/h</b></span><span><small>Feuchtigkeit</small><b id="hum">--%</b></span></div>
 </section>
-
 <div class="card"><div class="hours" id="hours"></div></div>
 <div class="card"><h2>◎ Live Radar</h2><p style="color:#bcd7f5">Niederschlag · RainViewer</p><br><div id="map"></div></div>
 <div class="card"><h2>🌡 Atmosphärenparameter für <span id="pname">Saalfeld</span></h2><div class="grid" id="params"></div></div>
 <div class="card"><h2>📋 Lagebericht</h2><p id="report">Daten werden geladen...</p></div>
+<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Unsplash</p>
 <nav class="nav"><div><b>⌂<br>Start</b></div><div>◎<br>Radar</div><div>☁<br>Wetter</div><div>≋<br>Sounding</div><div>⚡<br>Zellen</div></nav>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 let map,radar,marker;
 const codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
 function cond(c){return codes[c]||['Wetter','☁️']}
-const landscapes={sun:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200',partly:'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200',cloud:'https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1200',fog:'https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=1200',rain:'https://images.unsplash.com/photo-1428592953211-077101b2021b?w=1200',snow:'https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1200',storm:'https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?w=1200'};
+const landscapes={
+ sun:['https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400','https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400','https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1400'],
+ partly:['https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400','https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=1400','https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1400','https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400'],
+ cloud:['https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1400','https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1400','https://images.unsplash.com/photo-1501630834273-4b980ce3ea9f?w=1400','https://images.unsplash.com/photo-1491002052546-bf38f186af56?w=1400'],
+ fog:['https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?w=1400','https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1400','https://images.unsplash.com/photo-1448375240586-882707db888b?w=1400'],
+ rain:['https://images.unsplash.com/photo-1428592953211-077101b2021b?w=1400','https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?w=1400','https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=1400'],
+ snow:['https://images.unsplash.com/photo-1418985991508-e47386d96a71?w=1400','https://images.unsplash.com/photo-1483664852095-d6cc6870702d?w=1400','https://images.unsplash.com/photo-1457269449834-928af64c684d?w=1400'],
+ storm:['https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?w=1400','https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1400','https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1400']};
 function weatherKind(code){if(code>=95)return'storm';if(code>=71&&code<80)return'snow';if(code>=51)return'rain';if(code==45||code==48)return'fog';if(code==0)return'sun';if(code==1||code==2)return'partly';return'cloud'}
-async function photo(code,lat,lon){
- let kind=weatherKind(code),img=landscapes[kind];
- for(let radius of [10000,25000]){
-  try{
-   let u='https://commons.wikimedia.org/w/api.php?action=query&generator=geosearch&ggscoord='+lat+'|'+lon+'&ggsradius='+radius+'&ggslimit=50&ggsnamespace=6&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=1200&format=json&origin=*';
-   let j=await (await fetch(u)).json();
-   let pages=Object.values((j.query&&j.query.pages)||{});
-   let hits=pages.filter(p=>{let i=p.imageinfo&&p.imageinfo[0];return i&&i.mime=='image/jpeg'&&i.width>i.height&&i.width>=1000&&!/wappen|coat|flag|logo|karte|map|arms|seal|siegel|schild|plan|innen|interior/i.test(p.title)});
-   let wort={sun:/sonne|sun|sunny/i,partly:/wolken|cloud/i,cloud:/wolken|cloud|bewölkt/i,fog:/nebel|fog/i,rain:/regen|rain/i,snow:/schnee|snow|winter/i,storm:/gewitter|storm|blitz/i}[kind];
-   let best=hits.find(p=>wort.test(p.title))||hits[0];
-   if(best){img=best.imageinfo[0].thumburl;break}
-  }catch(e){}
- }
- let tint={sun:'#ff7a0022',partly:'#f59e0b18',cloud:'#33415577',fog:'#e2e8f055',rain:'#0f2a44aa',snow:'#dbeafe55',storm:'#1e103acc'}[kind];
- document.getElementById('hero').style.background=`linear-gradient(${tint},#04101fee),url('${img}') center/cover`;
+function photo(code,name,region){
+ let kind=weatherKind(code),list=landscapes[kind];
+ let s=(name||'')+(region||''),hash=0;
+ for(let i=0;i<s.length;i++)hash=(hash*31+s.charCodeAt(i))>>>0;
+ let img=list[hash%list.length];
+ let tint={sun:'#ff7a0018',partly:'#f59e0b14',cloud:'#33415555',fog:'#e2e8f044',rain:'#0f2a4488',snow:'#dbeafe44',storm:'#1e103abb'}[kind];
+ document.getElementById('hero').style.background=`linear-gradient(${tint} 35%,#04101fe6),url('${img}') center/cover`;
  document.getElementById('fx').className={sun:'sunfx',partly:'partlyfx',cloud:'cloudfx',fog:'fogfx',rain:'rainfx',snow:'snowfx',storm:'stormfx'}[kind];
 }
 async function load(lat,lon,name,region){
  document.getElementById('name').textContent=name;document.getElementById('pname').textContent=name;document.getElementById('region').textContent=region||'';
  let url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,cape,convective_inhibition,dew_point_2m,boundary_layer_height,wind_speed_850hPa,wind_speed_500hPa&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`;
  let d=await (await fetch(url)).json(),c=d.current,[txt,icon]=cond(c.weather_code);
- photo(c.weather_code,lat,lon);
+ photo(c.weather_code,name,region);
  temp.textContent=Math.round(c.temperature_2m)+'°';document.getElementById('cond').textContent=icon+' '+txt;
  feel.textContent=`Gefühlt ${Math.round(c.apparent_temperature)}° · H: ${Math.round(d.daily.temperature_2m_max[0])}° T: ${Math.round(d.daily.temperature_2m_min[0])}°`;
  wind.textContent=Math.round(c.wind_speed_10m)+' km/h';hum.textContent=c.relative_humidity_2m+'%';
