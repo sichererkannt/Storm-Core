@@ -8,8 +8,12 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:92px}
-.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px;display:flex;flex-direction:column;background:url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1000') center/cover}
+.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px 16px 110px;display:flex;flex-direction:column;background:url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=1000') center/cover}
 .bg{position:absolute;inset:-4%;background:center/cover;opacity:0;animation:slideshow 16s linear infinite}
+.hero.cloud .bg{filter:grayscale(.5) brightness(.78)}
+.hero.rain .bg{filter:brightness(.65) saturate(.8)}
+.hero.fog .bg{filter:grayscale(.4) brightness(1.05) contrast(.85)}
+.hero.storm .bg,.hero.hail .bg{filter:brightness(.7) contrast(1.15)}
 @keyframes slideshow{0%{opacity:0;transform:scale(1)}6%{opacity:1}25%{opacity:1}31%{opacity:0;transform:scale(1.12)}100%{opacity:0;transform:scale(1.12)}}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 42%,#04101fd9);z-index:1}
 .hero>*{position:relative;z-index:3}
@@ -17,7 +21,7 @@ body{background:#04101f;color:#fff;padding-bottom:92px}
 .rainfx{background:repeating-linear-gradient(105deg,transparent 0 18px,#bfe3ff66 18px 19px,transparent 19px 36px);animation:fall .35s linear infinite}
 .snowfx{background-image:radial-gradient(#fff 2px,transparent 3px);background-size:80px 80px;animation:fall 3s linear infinite}
 .hailfx{background-image:radial-gradient(#fff 3px,transparent 4px);background-size:45px 70px;animation:fall .45s linear infinite}
-.fogfx{background:linear-gradient(#ffffff55,transparent 60%)}
+.fogfx{background:linear-gradient(#ffffff66,transparent 65%)}
 .stormfx{background:#1e103a55;animation:flash 5s infinite}
 .sunfx{background:radial-gradient(circle at 85% 12%,#ffd76a99,transparent 45%)}
 @keyframes fall{to{background-position:30px 140px}}
@@ -50,7 +54,7 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 </style>
 </head>
 <body>
-<section class="hero" id="hero">
+<section class="hero cloud" id="hero">
 <div class="bg" id="bg0"></div><div class="bg" id="bg1"></div><div class="bg" id="bg2"></div><div class="bg" id="bg3"></div>
 <div class="shade"></div><div id="fx"></div>
 <div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div>
@@ -75,15 +79,16 @@ function el(id){return document.getElementById(id)}
 var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
 function cond(c){return codes[c]||['Wetter','☁️']}
 function U(id){return 'https://images.unsplash.com/'+id+'?w=1000'}
+/* Nur Wetterbilder: Himmel, Wolken, Regen, Blitz, Schnee, Nebel */
 var pools={
- sun:['photo-1500382017468-9049fed747ef','photo-1472214103451-9374bd1c798e','photo-1470252649378-9c29740c9fa8','photo-1504608524841-42fe6f032b4b'],
- partly:['photo-1470252649378-9c29740c9fa8','photo-1504608524841-42fe6f032b4b','photo-1500382017468-9049fed747ef','photo-1472214103451-9374bd1c798e'],
- cloud:['photo-1504608524841-42fe6f032b4b','photo-1470071459604-3b5ec3a7fe05','photo-1441974231531-c6227db76b6e','photo-1470252649378-9c29740c9fa8'],
- fog:['photo-1470071459604-3b5ec3a7fe05','photo-1448375240586-882707db888b','photo-1504608524841-42fe6f032b4b','photo-1441974231531-c6227db76b6e'],
- rain:['photo-1441974231531-c6227db76b6e','photo-1504608524841-42fe6f032b4b','photo-1470071459604-3b5ec3a7fe05','photo-1448375240586-882707db888b'],
- snow:['photo-1418985991508-e47386d96a71','photo-1470071459604-3b5ec3a7fe05','photo-1448375240586-882707db888b','photo-1504608524841-42fe6f032b4b'],
- storm:['photo-1605727216801-e27ce1d0cc28','photo-1504608524841-42fe6f032b4b','photo-1470071459604-3b5ec3a7fe05','photo-1441974231531-c6227db76b6e'],
- hail:['photo-1605727216801-e27ce1d0cc28','photo-1418985991508-e47386d96a71','photo-1504608524841-42fe6f032b4b','photo-1470071459604-3b5ec3a7fe05']};
+ sun:['photo-1419833173245-f59e1b93f9ee','photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1500740516770-92bd004b996e'],
+ partly:['photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1419833173245-f59e1b93f9ee','photo-1534088568595-a066f410bcda'],
+ cloud:['photo-1534088568595-a066f410bcda','photo-1504608524841-42fe6f032b4b','photo-1513002749550-c59d786b8e6c','photo-1470071459604-3b5ec3a7fe05'],
+ fog:['photo-1485236715568-ddc5ee6ca227','photo-1470071459604-3b5ec3a7fe05','photo-1448375240586-882707db888b','photo-1534088568595-a066f410bcda'],
+ rain:['photo-1428592953211-077101b2021b','photo-1534274988757-a28bf1a57c17','photo-1515694346937-94d85e41e6f0','photo-1534088568595-a066f410bcda'],
+ snow:['photo-1418985991508-e47386d96a71','photo-1483664852095-d6cc6870702d','photo-1457269449834-928af64c684d','photo-1477601263568-180e2c6d046e'],
+ storm:['photo-1605727216801-e27ce1d0cc28','photo-1468421870903-4df1664ac249','photo-1534088568595-a066f410bcda','photo-1504608524841-42fe6f032b4b'],
+ hail:['photo-1605727216801-e27ce1d0cc28','photo-1468421870903-4df1664ac249','photo-1418985991508-e47386d96a71','photo-1534088568595-a066f410bcda']};
 function kind(code){
  if(code==96||code==99)return 'hail';
  if(code>=95)return 'storm';
@@ -98,6 +103,7 @@ function photo(code,placeName){
  var h=0,s=placeName||'',i;
  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
  var start=h%4;
+ el('hero').className='hero '+k;
  el('hero').style.backgroundImage="url('"+U(list[start])+"')";
  el('fx').className={sun:'sunfx',rain:'rainfx',snow:'snowfx',hail:'hailfx',fog:'fogfx',storm:'stormfx'}[k]||'';
  for(i=0;i<4;i++){
