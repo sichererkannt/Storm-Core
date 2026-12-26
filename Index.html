@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
 body{background:#04101f;color:#fff;padding-bottom:92px}
-.hero{position:relative;overflow:hidden;min-height:92vh;padding:16px 16px 120px;display:flex;flex-direction:column;background:#335}
+.hero{position:relative;overflow:hidden;padding:16px 16px 130px;display:flex;flex-direction:column;background:#335}
 #bg{position:absolute;inset:0;background:center/cover;z-index:0}
 .shade{position:absolute;inset:0;background:linear-gradient(transparent 42%,#04101fd9);z-index:1}
 .hero>*{position:relative;z-index:3}
@@ -28,7 +28,7 @@ body{background:#04101f;color:#fff;padding-bottom:92px}
 .search input{flex:1;background:transparent;border:0;color:#fff;font-size:16px;padding:8px;outline:0;min-width:0}
 .search input::placeholder{color:#fff}
 button{background:rgba(255,122,0,.92);color:#fff;border:0;border-radius:24px;padding:8px 14px;font-weight:700}
-.spacer{flex:1}
+.spacer{height:36vh}
 .toprow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 .region,.live,.cond,.feel{text-shadow:0 2px 10px #000}
@@ -54,7 +54,7 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 <body>
 <section class="hero" id="hero">
 <div id="bg"></div><div class="shade"></div><div id="fx"></div>
-<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Version 27</div>
+<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div><div class="ver">Version 28</div>
 <div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="spacer"></div>
 <div class="toprow">
@@ -67,7 +67,7 @@ h1{font-size:42px;line-height:1.02;text-shadow:0 3px 18px #000}
 <div class="card"><h2>◎ Live Radar</h2><p style="color:#bcd7f5">Niederschlag · RainViewer</p><br><div id="map"></div></div>
 <div class="card"><h2>🌡 Atmosphärenparameter für <span id="pname">Saalfeld</span></h2><div class="grid" id="params"></div></div>
 <div class="card"><h2>📋 Lagebericht</h2><p id="report">Daten werden geladen...</p></div>
-<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Flickr</p>
+<p class="sources">Wetterdaten: Open-Meteo · Radar: RainViewer<br>Karte: © OpenStreetMap-Mitwirkende · Fotos: Unsplash / Flickr</p>
 <nav class="nav"><div><b>⌂<br>Start</b></div><div>◎<br>Radar</div><div>☁<br>Wetter</div><div>≋<br>Sounding</div><div>⚡<br>Zellen</div></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -76,6 +76,7 @@ function el(id){return document.getElementById(id)}
 var codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
 function cond(c){return codes[c]||['Wetter','☁️']}
 var words={sun:'sunny,bluesky',partly:'clouds,bluesky',cloud:'cloudy,overcast',fog:'fog,mist',rain:'rain,raindrops',snow:'snow,snowfall',storm:'thunderstorm,lightning',hail:'hail,thunderstorm'};
+var fall={sun:'photo-1504608524841-42fe6f032b4b',partly:'photo-1504608524841-42fe6f032b4b',cloud:'photo-1534088568595-a066f410bcda',fog:'photo-1470071459604-3b5ec3a7fe05',rain:'photo-1428592953211-077101b2021b',snow:'photo-1418985991508-e47386d96a71',storm:'photo-1605727216801-e27ce1d0cc28',hail:'photo-1605727216801-e27ce1d0cc28'};
 function kind(code){
  if(code==96||code==99)return 'hail';
  if(code>=95)return 'storm';
@@ -88,9 +89,15 @@ function kind(code){
 function photo(code,hour){
  var k=kind(code),h=0,s=curPlace+'|'+curRegion+'|'+k+'|'+hour,i;
  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
- el('bg').style.backgroundImage="url('https://loremflickr.com/1080/1600/"+words[k]+"?lock="+((h%900)+1)+"')";
- el('bg').style.filter='brightness('+((hour<6||hour>=21)?.5:(hour>=17?.82:1))+')';
+ var bg=el('bg');
+ bg.style.backgroundImage="url('https://images.unsplash.com/"+fall[k]+"?w=1000')";
+ bg.style.backgroundPosition=(h%100)+'% '+((h>>4)%100)+'%';
+ bg.style.filter='brightness('+((hour<6||hour>=21)?.55:(hour>=17?.85:1))+')';
  el('fx').className={sun:'sunfx',rain:'rainfx',snow:'snowfx',hail:'hailfx',fog:'fogfx',storm:'stormfx'}[k]||'';
+ var url='https://loremflickr.com/1080/1600/'+words[k]+'?lock='+((h%900)+1);
+ var im=new Image();
+ im.onload=function(){bg.style.backgroundImage="url('"+url+"')";};
+ im.src=url;
 }
 function load(lat,lon,name,region){
  curPlace=name;curRegion=region||'';
