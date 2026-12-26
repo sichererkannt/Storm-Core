@@ -2,235 +2,87 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Storm Core by Traute</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StormCore by Traute</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b0e14;color:#fff;font-family:Arial,sans-serif;padding-bottom:78px}
-.wrap{max-width:520px;margin:auto;padding:14px}
-.logo{text-align:center}.logo img{width:210px;max-width:70%}
-.search{display:flex;gap:8px;margin:12px 0}.search input{flex:1;padding:13px;border-radius:14px;border:1px solid #333;background:#161b26;color:#fff;font-size:16px}
-button{border:0;border-radius:14px;padding:12px 16px;background:#ff7a00;color:#fff;font-weight:bold;cursor:pointer}
-.hero{position:relative;border-radius:22px;overflow:hidden;min-height:230px;background:linear-gradient(#334,#111);background-size:cover;background-position:center}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(transparent,rgba(0,0,0,.82))}
-.hero .txt{position:absolute;left:18px;bottom:16px;right:18px}.temp{font-size:64px;font-weight:bold;line-height:1}
-.card{background:#151a25;border:1px solid #2a3040;border-radius:20px;padding:16px;margin-top:14px}
-.hours{display:flex;gap:14px;overflow-x:auto;text-align:center}.hours div{min-width:52px}
-#map{height:300px;border-radius:16px;z-index:1}.small{color:#aab;font-size:13px}
-.chips{display:flex;gap:8px;overflow-x:auto;margin:10px 0}.chip{background:#232938;color:#fff;padding:8px 13px;border-radius:99px}.chip.on{background:#ff7a00}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.tile{background:#10141e;border:1px solid #2a3040;border-radius:16px;padding:10px 4px;text-align:center;cursor:pointer}
-.tile b{font-size:17px}.tile span{display:block;color:#aab;font-size:12px;margin-top:2px}
-.warn{display:none;background:#5a1200;border:1px solid #ff3b00;border-radius:16px;padding:14px;margin-top:14px;font-weight:bold}
-nav{position:fixed;left:0;right:0;bottom:0;background:#10141e;display:flex;justify-content:space-around;padding:13px 0;border-top:1px solid #2a3040}
-nav a{color:#aab;text-decoration:none;font-size:14px}nav a.on{color:#ff7a00;font-weight:bold}
-canvas{width:100%;height:54px}
+*{box-sizing:border-box;margin:0;font-family:system-ui,Arial}
+body{background:#04101f;color:#fff;padding-bottom:92px}
+.hero{min-height:430px;background:linear-gradient(#04101f66,#04101fee),url('https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1200') center/cover;padding:18px;transition:.5s}
+.logo{font-size:28px;font-weight:900;letter-spacing:1px}.logo span{color:#ff7a00}
+.sub{letter-spacing:5px;color:#bcd7f5;font-size:12px}
+.search{display:flex;gap:8px;margin:20px 0;background:#ffffff22;border:1px solid #ffffff55;border-radius:28px;padding:6px;backdrop-filter:blur(8px)}
+.search input{flex:1;background:transparent;border:0;color:#fff;font-size:17px;padding:10px;outline:0;min-width:0}
+.search input::placeholder{color:#dbeafe}
+button{background:#ff7a00;color:#fff;border:0;border-radius:22px;padding:10px 16px;font-weight:700}
+.place{display:flex;justify-content:space-between;align-items:flex-start;margin-top:28px}
+h1{font-size:42px}.temp{font-size:76px;font-weight:300;line-height:1}
+.muted{color:#d7e7f7}.card{margin:14px;background:linear-gradient(145deg,#0a2a4d,#06182e);border:1px solid #2b5b8f;border-radius:22px;padding:16px;box-shadow:0 10px 30px #0008}
+.hours{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:4px;font-size:14px}
+.hours b{font-size:20px}.rain{color:#38bdf8}
+#map{height:260px;border-radius:16px;overflow:hidden;background:#0b1d33}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.box{background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:14px 6px;text-align:center}
+.box b{font-size:22px}.box small{display:block;color:#bcd7f5;margin-top:4px}
+.nav{position:fixed;left:10px;right:10px;bottom:10px;background:#071c34ee;border:1px solid #ff7a0066;border-radius:28px;display:flex;justify-content:space-around;padding:12px 4px;font-size:13px;text-align:center;z-index:999}
+.nav b{color:#ff8a1e}
+#report{line-height:1.5;color:#e2eefb}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="logo"><img src="logo.png" onerror="this.outerHTML='<h1>STORM CORE<br><span style=color:#ff7a00>BY TRAUTE</span></h1>'"></div>
+<section class="hero" id="hero">
+<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE</div>
+<div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
+<div class="place"><div><h1 id="name">Erfurt</h1><div class="muted" id="region">Thüringen</div><div>● <span style="color:#ffb020">Live</span> <span id="time"></span></div></div>
+<div style="text-align:right"><div class="temp" id="temp">--°</div><div id="cond">Lädt...</div><div class="muted" id="feel"></div></div></div>
+<p class="muted" id="meta" style="margin-top:18px"></p>
+</section>
 
-<div class="search">
-<input id="q" placeholder="Ort eingeben, z. B. Erfurt">
-<button onclick="suche()">Suchen</button>
-<button onclick="gps()">GPS</button>
-</div>
+<div class="card"><div class="hours" id="hours"></div></div>
+<div class="card"><h2>◎ Live Radar</h2><p class="muted">Niederschlag · RainViewer</p><br><div id="map"></div></div>
+<div class="card"><h2>🌡 Atmosphärenparameter für <span id="pname">Erfurt</span></h2><div class="grid" id="params"></div></div>
+<div class="card"><h2>📋 Lagebericht</h2><p id="report">Daten werden geladen...</p></div>
+<nav class="nav"><div><b>⌂<br>Start</b></div><div>◎<br>Radar</div><div>☁<br>Wetter</div><div>≋<br>Sounding</div><div>⚡<br>Zellen</div></nav>
 
-<div class="hero" id="hero"><div class="shade"></div><div class="txt">
-<div id="ort" style="font-size:24px;font-weight:bold">Erfurt</div>
-<div class="temp" id="temp">--°</div>
-<div id="zustand">Lade Wetter...</div>
-<div class="small" id="details"></div>
-</div></div>
-
-<div class="card"><b>Stündlich</b><div class="hours" id="stunden" style="margin-top:12px"></div></div>
-
-<div class="card"><b>Live Radar</b> <span class="small" id="radarzeit"></span>
-<div id="map" style="margin-top:12px"></div>
-<div style="display:flex;gap:8px;margin-top:10px"><button onclick="playRadar()">▶ Play</button>
-<input type="range" id="zeit" min="0" max="0" value="0" style="flex:1" oninput="zeigeRadar(+this.value)"></div>
-<div class="small">Leicht &nbsp;🟩 🟨 🟧 🟥&nbsp; Stark</div></div>
-
-<div class="warn" id="warn"></div>
-
-<div class="card"><b>Lagebericht</b><p id="lage">Lade Lage...</p></div>
-
-<div class="card">
-<b id="atmoTitel">Atmosphärenparameter</b> <span class="small" style="float:right">ICON Modell</span>
-<div class="chips" id="chips"></div>
-<div class="small">MLCAPE Stundenverlauf</div><canvas id="kurve" width="460" height="54"></canvas>
-<div class="grid" id="grid"></div>
-<p class="small" id="stand"></p>
-</div>
-</div>
-
-<nav><a class="on" href="#">Start</a><a href="#">Radar</a><a href="#">Wetter</a><a href="#">Sounding</a><a href="#">Zellen</a></nav>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-let lat=50.98, lon=11.03, ortName="Erfurt", daten=null, stundeIdx=0, map, marker, radarFrames=[], radarLayer=null, timer=null;
-const LEV=[1000,975,950,925,900,850,800,700,600,500,400,300,250,200,150,100];
-const SKALA=[
-["SBCAPE","J/kg",4000,"Bodennahes CAPE. Wichtig, wenn eine Zelle Luft direkt vom Boden anzapft."],
-["MLCAPE","J/kg",3000,"Gemischtes CAPE aus den untersten 100 hPa. Der ehrlichste Wert."],
-["MUCAPE","J/kg",4000,"Energiereichstes Luftpaket aus allen Höhen."],
-["CIN","J/kg",200,"Deckel. Muss erst überwunden werden, bevor Luft steigen kann."],
-["LCL-Höhe","m",2000,"Höhe der Wolkenbasis. Niedrig ist bei Zellen gefährlicher."],
-["Taupunkt","°C",25,"Feuchtigkeit der Luft. Höher bedeutet mehr Energie."],
-["Scherung 0-1 km","kt",40,"Windänderung in der untersten Schicht. Wichtig für Rotation."],
-["Scherung 0-6 km","kt",60,"Windänderung in der ganzen Wolkenschicht."],
-["SRH 0-1 km","m²/s²",300,"Drehung der Luft in der untersten Schicht."]];
-
-function zustand(c){return {0:"Sonnig",1:"Überwiegend sonnig",2:"Bewölkt",3:"Stark bewölkt",45:"Neblig",48:"Neblig",51:"Leichter Niesel",53:"Niesel",55:"Niesel",61:"Leichter Regen",63:"Regen",65:"Starker Regen",71:"Leichter Schnee",73:"Schnee",75:"Starker Schnee",80:"Regenschauer",81:"Regenschauer",82:"Starke Schauer",95:"Gewitter",96:"Gewitter mit Hagel",99:"Gewitter mit Hagel"}[c]||"Bewölkt"}
-
-async function suche(){
- let q=document.getElementById("q").value.trim(); if(!q)return;
- let r=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=1&language=de");
- let j=await r.json(); if(!j.results){alert("Ort nicht gefunden");return}
- lat=j.results[0].latitude; lon=j.results[0].longitude; ortName=j.results[0].name;
- localStorage.setItem("ort",JSON.stringify({lat,lon,ortName})); laden();
+let map,radar;
+const codes={0:['Klar','☀️'],1:['Meist klar','🌤️'],2:['Bewölkt','⛅'],3:['Bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Niesel','🌦️'],53:['Niesel','🌦️'],55:['Niesel','🌦️'],61:['Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Starkschauer','⛈️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Gewitter mit Hagel','⛈️']};
+function cond(c){return codes[c]||['Wetter','☁️']}
+async function photo(name,code){
+ let img='https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?w=1200';
+ try{let r=await fetch('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name));let j=await r.json();if(j.originalimage)img=j.originalimage.source;else if(j.thumbnail)img=j.thumbnail.source}catch(e){}
+ let tint='#04101f55'; if(code>=95)tint='#1e103acc'; else if(code>=61&&code<80)tint='#0f2a44aa'; else if(code>=71&&code<80)tint='#dbeafe66'; else if(code==0)tint='#ff7a0022';
+ document.getElementById('hero').style.background=`linear-gradient(${tint},#04101fee),url('${img}') center/cover`;
 }
-function gps(){navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;ortName="Mein Standort";laden()},()=>alert("GPS nicht erlaubt. Einfach Ort eingeben."))}
-
-async function stadtbild(){
- try{let r=await fetch("https://de.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(ortName));
- let j=await r.json(); if(j.thumbnail)document.getElementById("hero").style.backgroundImage="url("+j.thumbnail.source+")";
- }catch(e){}
+async function load(lat,lon,name,region){
+ document.getElementById('name').textContent=name;document.getElementById('pname').textContent=name;document.getElementById('region').textContent=region||'';
+ let url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,precipitation_probability,weather_code,cape,convective_inhibition,dew_point_2m,boundary_layer_height,wind_speed_850hPa,wind_speed_500hPa&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`;
+ let d=await (await fetch(url)).json(),c=d.current,[txt,icon]=cond(c.weather_code);
+ photo(name,c.weather_code);
+ temp.textContent=Math.round(c.temperature_2m)+'° '+icon;document.getElementById('cond').textContent=txt;
+ feel.textContent=`Gefühlt ${Math.round(c.apparent_temperature)}° · H: ${Math.round(d.daily.temperature_2m_max[0])}° T: ${Math.round(d.daily.temperature_2m_min[0])}°`;
+ meta.textContent=`💨 ${Math.round(c.wind_speed_10m)} km/h · 💧 ${c.relative_humidity_2m}%`;
+ time.textContent=new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+ let now=new Date().getHours(),h='';
+ for(let i=0;i<6;i++){let k=now+i;h+=`<div>${i==0?'Jetzt':(k%24)+' Uhr'}<br>${cond(d.hourly.weather_code[k])[1]}<br><b>${Math.round(d.hourly.temperature_2m[k])}°</b><br><span class="rain">● ${d.hourly.precipitation_probability[k]||0}%</span></div>`}
+ hours.innerHTML=h;
+ let cape=Math.round(d.hourly.cape[now]||0),cin=Math.round(d.hourly.convective_inhibition[now]||0),dew=Math.round(d.hourly.dew_point_2m[now]),lcl=Math.max(0,Math.round((c.temperature_2m-dew)*125));
+ let shear1=Math.round(Math.abs((d.hourly.wind_speed_850hPa[now]||0)-c.wind_speed_10m)/1.852),shear6=Math.round(Math.abs((d.hourly.wind_speed_500hPa[now]||0)-c.wind_speed_10m)/1.852);
+ params.innerHTML=[['SBCAPE',cape,'J/kg'],['MLCAPE',cape,'J/kg'],['MUCAPE',cape,'J/kg'],['CIN',cin,'J/kg'],['LCL-Höhe',lcl,'m'],['Taupunkt',dew,'°C'],['Scherung 0–1 km',shear1,'kt'],['Scherung 0–6 km',shear6,'kt'],['Grenzschicht',Math.round(d.hourly.boundary_layer_height[now]||0),'m']].map(x=>`<div class="box"><b>${x[1]}</b> ${x[2]}<small>${x[0]}</small></div>`).join('');
+ report.textContent=`${name} und Umgebung: ${txt} bei ${Math.round(c.temperature_2m)} °C, gefühlt ${Math.round(c.apparent_temperature)} °C. Wind ${Math.round(c.wind_speed_10m)} km/h, Luftfeuchtigkeit ${c.relative_humidity_2m} %. CAPE liegt bei ${cape} J/kg. ${cape>800?'Gewitterpotenzial vorhanden, Entwicklung beobachten.':'Keine nennenswerte Gewittertätigkeit zu erwarten.'}`;
+ if(!map){map=L.map('map').setView([lat,lon],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  let rv=await (await fetch('https://api.rainviewer.com/public/weather-maps.json')).json();let f=rv.radar.past.at(-1);
+  radar=L.tileLayer(rv.host+f.path+'/256/{z}/{x}/{y}/2/1_1.png',{opacity:.75}).addTo(map);}
+ else{map.setView([lat,lon],8)}
+ L.marker([lat,lon]).addTo(map);
 }
-
-async function laden(){
- document.getElementById("ort").textContent=ortName;
- document.getElementById("atmoTitel").textContent="Atmosphärenparameter für "+ortName;
- stadtbild(); initMap(); radarLaden();
- let vars=["temperature_2m","relative_humidity_2m","dew_point_2m","apparent_temperature","precipitation","weather_code","wind_speed_10m","wind_direction_10m","cape","convective_inhibition"];
- LEV.forEach(p=>{vars.push("temperature_"+p+"hPa","relative_humidity_"+p+"hPa","geopotential_height_"+p+"hPa","wind_speed_"+p+"hPa","wind_direction_"+p+"hPa")});
- let url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&hourly="+vars.join(",")+"&forecast_days=2&timezone=auto&wind_speed_unit=kn";
- daten=await (await fetch(url)).json();
- let jetzt=new Date(); stundeIdx=daten.hourly.time.findIndex(t=>new Date(t)>=jetzt); if(stundeIdx<0)stundeIdx=0;
- chipsBauen(); anzeigen(); kurve();
-}
-
-function chipsBauen(){
- let c=document.getElementById("chips"); c.innerHTML="";
- for(let i=0;i<8;i++){let idx=stundeIdx+i*3; if(idx>=daten.hourly.time.length)break;
-  let b=document.createElement("button"); b.className="chip"+(i==0?" on":"");
-  b.textContent=i==0?"Jetzt":daten.hourly.time[idx].slice(11,16)+" Uhr";
-  b.onclick=()=>{document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));b.classList.add("on");anzeigen(idx)};
-  c.appendChild(b);}
-}
-
-function profil(idx){
- let h=daten.hourly, p=[];
- LEV.forEach(l=>{
-  let t=h["temperature_"+l+"hPa"][idx], rh=h["relative_humidity_"+l+"hPa"][idx];
-  let z=h["geopotential_height_"+l+"hPa"][idx], ws=h["wind_speed_"+l+"hPa"][idx], wd=h["wind_direction_"+l+"hPa"][idx];
-  if(t==null||z==null)return;
-  let td=t-(100-rh)/5; // Taupunkt aus Feuchte
-  p.push({p:l,t,td,z,ws:ws||0,wd:wd||0,u:-(ws||0)*Math.sin(wd*Math.PI/180),v:-(ws||0)*Math.cos(wd*Math.PI/180)});
- });
- p.sort((a,b)=>a.z-b.z); return p;
-}
-function lcl(t,td){return Math.max(0,125*(t-td))}
-function thetaE(t,td,p){let T=t+273.15,Td=td+273.15;let e=6.112*Math.exp(17.67*td/(td+243.5));let r=0.622*e/(p-e);
- let Tl=1/(1/(Td-56)+Math.log(T/Td)/800)+56;return T*Math.pow(1000/p,0.2854*(1-0.28*r))*Math.exp((3.376/Tl-0.00254)*r*1000*(1+0.81*r));}
-function paketCape(prof,t0,td0,p0){
- let z0=prof[0].z, lclH=lcl(t0,td0), cape=0, cin=0, lfc=false;
- for(let i=1;i<prof.length;i++){
-  let a=prof[i-1], b=prof[i], dz=b.z-a.z; if(dz<=0)continue;
-  let zm=(a.z+b.z)/2-z0, pm=(a.p+b.p)/2, tum=(a.t+b.t)/2;
-  let tp; if(zm<lclH){tp=t0-0.0098*zm}else{
-    // feuchtadiabatisch über Theta-e annähern
-    let te=thetaE(t0,td0,p0), lo=-80, hi=40;
-    for(let k=0;k<24;k++){let m=(lo+hi)/2; (thetaE(m,m,pm)<te)?lo=m:hi=m}
-    tp=(lo+hi)/2;
-  }
-  let buoy=9.81*((tp-tum)/(tum+273.15))*dz;
-  if(buoy>0){cape+=buoy;lfc=true}else if(!lfc){cin+=-buoy}
- }
- return {cape:Math.round(cape),cin:Math.round(cin)};
-}
-function windInHoehe(prof,h){
- let z0=prof[0].z;
- for(let i=1;i<prof.length;i++){if(prof[i].z-z0>=h){let a=prof[i-1],b=prof[i],f=(h-(a.z-z0))/(b.z-a.z);
-  return {u:a.u+(b.u-a.u)*f,v:a.v+(b.v-a.v)*f}}}
- let l=prof[prof.length-1];return{u:l.u,v:l.v};
-}
-function werte(idx){
- let h=daten.hourly, prof=profil(idx);
- let t=h.temperature_2m[idx], td=h.dew_point_2m[idx];
- let sb=paketCape(prof,t,td,prof[0].p);
- let unten=prof.filter(x=>x.p>=prof[0].p-100);
- let mlT=unten.reduce((s,x)=>s+x.t,0)/unten.length, mlTd=unten.reduce((s,x)=>s+x.td,0)/unten.length;
- let ml=paketCape(prof,mlT,mlTd,prof[0].p);
- let muPaket=prof.filter(x=>x.p>=700).sort((a,b)=>thetaE(b.t,b.td,b.p)-thetaE(a.t,a.td,a.p))[0];
- let mu=paketCape(prof,muPaket.t,muPaket.td,muPaket.p);
- // Gegenprüfung mit Modell-CAPE gegen Ausreißer
- let modell=h.cape[idx]||0;
- if(sb.cape>modell*3+500)sb.cape=Math.round(modell);
- if(ml.cape>modell*3+500)ml.cape=Math.round(modell*0.85);
- let w0=windInHoehe(prof,10),w1=windInHoehe(prof,1000),w6=windInHoehe(prof,6000);
- let sh1=Math.hypot(w1.u-w0.u,w1.v-w0.v), sh6=Math.hypot(w6.u-w0.u,w6.v-w0.v);
- let srh=0, cx=(w0.u+w6.u)/2, cy=(w0.v+w6.v)/2;
- for(let i=1;i<prof.length;i++){let a=prof[i-1],b=prof[i];if(b.z-prof[0].z>1000)break;
-  srh+=((b.v-cy)*(a.u-cx)-(a.v-cy)*(b.u-cx));}
- return [sb.cape,ml.cape,mu.cape,Math.round(Math.abs(h.convective_inhibition[idx]||sb.cin)),
- Math.round(lcl(t,td)),Math.round(td),Math.round(sh1),Math.round(sh6),Math.round(Math.abs(srh))];
-}
-function farbe(i,v){let f=v/SKALA[i][2];return f>=0.75?"#ff2a00":f>=0.5?"#ff7a00":f>=0.25?"#ffb300":"#ff7a00"}
-function anzeigen(idx=stundeIdx){
- let h=daten.hourly;
- document.getElementById("temp").textContent=Math.round(h.temperature_2m[idx])+"°";
- document.getElementById("zustand").textContent=zustand(h.weather_code[idx]);
- document.getElementById("details").textContent="Gefühlt "+Math.round(h.apparent_temperature[idx])+"° · Wind "+Math.round(h.wind_speed_10m[idx]*1.852)+" km/h · Luftfeuchtigkeit "+h.relative_humidity_2m[idx]+"%";
- let st=document.getElementById("stunden");st.innerHTML="";
- for(let i=0;i<8;i++){let k=stundeIdx+i;if(k>=h.time.length)break;
-  st.innerHTML+="<div><div class=small>"+(i==0?"Jetzt":h.time[k].slice(11,16))+"</div><b>"+Math.round(h.temperature_2m[k])+"°</b></div>"}
- let code=h.weather_code[idx], regen=h.precipitation[idx]>0;
- document.getElementById("lage").textContent="In "+ortName+" ist es gerade "+zustand(code).toLowerCase()+" bei "+Math.round(h.temperature_2m[idx])+" Grad. Wind "+Math.round(h.wind_speed_10m[idx]*1.852)+" km/h, Taupunkt "+Math.round(h.dew_point_2m[idx])+" Grad"+(regen?", es fällt Niederschlag.":", kein Niederschlag in der Nähe.");
- let warn=document.getElementById("warn");
- if(code>=95){warn.style.display="block";warn.textContent="⚠ Gewitter bei "+ortName+" erkannt. Bitte amtliche Warnungen des DWD beachten."}
- else warn.style.display="none";
- let w=werte(idx), g=document.getElementById("grid");g.innerHTML="";
- w.forEach((v,i)=>{
-  let max=SKALA[i][2], f=Math.min(Math.max(v,0)/max,1); // 0 = leer, Überlauf gedeckelt
-  let laenge=157*f, plus=v>max?"+":"";
-  g.innerHTML+='<div class="tile" onclick="alert(\''+SKALA[i][3]+'\')">'+
-  '<svg width="86" height="50" viewBox="0 0 100 56"><path d="M5 52 A45 45 0 0 1 95 52" fill="none" stroke="#2a3040" stroke-width="9" stroke-linecap="round"/>'+
-  (f>0?'<path d="M5 52 A45 45 0 0 1 95 52" fill="none" stroke="'+farbe(i,v)+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+laenge+' 157"/>':"")+
-  '</svg><b>'+v+plus+'</b><span>'+SKALA[i][0]+'<br>'+SKALA[i][1]+'</span></div>';
- });
- document.getElementById("stand").textContent="Gültig für "+h.time[idx].replace("T"," ")+" Uhr · Werte für "+ortName;
-}
-function kurve(){
- let cv=document.getElementById("kurve"),x=cv.getContext("2d");x.clearRect(0,0,460,54);
- let vals=[];for(let i=0;i<8;i++)vals.push(werte(stundeIdx+i*3)[1]);
- let max=Math.max(...vals,100);x.strokeStyle="#ff7a00";x.lineWidth=3;x.beginPath();
- vals.forEach((v,i)=>{let px=20+i*60,py=48-(v/max)*40;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
-}
-function initMap(){
- if(!map){map=L.map("map").setView([lat,lon],8);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap © CARTO"}).addTo(map);}
- map.setView([lat,lon],8);
- if(marker)marker.remove(); marker=L.marker([lat,lon]).addTo(map);
-}
-async function radarLaden(){
- let j=await (await fetch("https://api.rainviewer.com/public/weather-maps.json")).json();
- radarFrames=j.radar.past; let s=document.getElementById("zeit");
- s.max=radarFrames.length-1; s.value=radarFrames.length-1; zeigeRadar(radarFrames.length-1);
-}
-function zeigeRadar(i){
- if(!radarFrames[i])return;
- if(radarLayer)map.removeLayer(radarLayer);
- radarLayer=L.tileLayer("https://tilecache.rainviewer.com"+radarFrames[i].path+"/256/{z}/{x}/{y}/2/1_1.png",{opacity:.75}).addTo(map);
- document.getElementById("radarzeit").textContent="Stand "+new Date(radarFrames[i].time*1000).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
- document.getElementById("zeit").value=i;
-}
-function playRadar(){let i=0;clearInterval(timer);timer=setInterval(()=>{zeigeRadar(i++);if(i>=radarFrames.length)clearInterval(timer)},600)}
-
-let alt=localStorage.getItem("ort");
-if(alt){let o=JSON.parse(alt);lat=o.lat;lon=o.lon;ortName=o.ortName}
-laden();
+async function searchPlace(){let q=document.getElementById('q').value.trim();if(!q)return;
+ let j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=de')).json();
+ if(j.results)load(j.results[0].latitude,j.results[0].longitude,j.results[0].name,j.results[0].admin1||j.results[0].country);else alert('Ort nicht gefunden');}
+function gps(){navigator.geolocation.getCurrentPosition(p=>load(p.coords.latitude,p.coords.longitude,'Mein Standort','GPS'))}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key=='Enter')searchPlace()});
+load(50.9787,11.0328,'Erfurt','Thüringen');
 </script>
 </body>
 </html>
