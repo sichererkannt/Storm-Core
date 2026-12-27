@@ -85,18 +85,13 @@ input[type=range]{width:100%;accent-color:#ff7a00}
 <div class="card"><h2>7-Tage-Vorhersage</h2><div id="dayList"></div></div></div>
 <div class="view" id="view-sounding">
 <div class="card"><h2>Sounding · <span id="sname">Saalfeld</span></h2>
-<p style="color:#bcd7f5;margin:6px 0;line-height:1.6">Links Druck und Höhe, unten Temperatur. Je weiter rechts eine Linie, desto wärmer.<br>
-<span style="color:#ff4d4d;font-weight:800">— Rot: Temperatur der Luft</span><br>
-<span style="color:#22c55e;font-weight:800">— Grün: Taupunkt, also Feuchtigkeit</span><br>
-<span style="color:#fff;font-weight:800">— Weiß: aufsteigendes Luftpaket vom Boden</span><br>
-<span style="color:#facc15;font-weight:800">Gelbe Fläche: CAPE, Auftrieb</span> · <span style="color:#38bdf8;font-weight:800">Blaue Fläche: CIN, Deckel</span><br>
-<b style="color:#fff">Fähnchen rechts: Wind in der Höhe.</b> Sie zeigen, wohin der Wind weht. Langer Strich = 10 Knoten, kurzer Strich = 5 Knoten.</p>
+<p style="color:#bcd7f5;margin:6px 0;line-height:1.6"><span style="color:#ff4d4d;font-weight:800">Rot: Temperatur</span> · <span style="color:#22c55e;font-weight:800">Grün: Taupunkt</span> · <span style="color:#fff;font-weight:800">Weiß: Bodenpaket</span><br>
+<span style="color:#facc15;font-weight:800">Gelb: CAPE</span> · <span style="color:#38bdf8;font-weight:800">Blau: CIN</span> · Windfähnchen rechts, langer Strich 10 kt, kurzer 5 kt.</p>
 <canvas id="skew" width="700" height="1120"></canvas>
-<div class="explain" id="skewExplain">Diagramm wird ausgewertet …</div>
+<div class="explain" id="skewExplain">Analyse wird erstellt …</div>
 <h3 style="margin-top:16px">Alle Atmosphärenparameter</h3><div class="grid" id="soundingParams"></div></div>
 <div class="card"><h2>Hodograph</h2>
-<p style="color:#bcd7f5;margin:6px 0;line-height:1.6">Jeder Punkt ist der Wind in einer Höhe, verbunden vom Boden bis 6 km. Die Ringe sind die Windstärke in Knoten, oben ist Norden.<br>
-<span style="color:#ffb020;font-weight:800">Orange 0–1 km</span> · <span style="color:#38bdf8;font-weight:800">Blau 1–3 km</span> · <span style="color:#c084fc;font-weight:800">Lila 3–6 km</span> · <b style="color:#ff4d4d">✕ Zellbewegung nach Bunkers</b></p>
+<p style="color:#bcd7f5;margin:6px 0;line-height:1.6">Windvektoren Boden bis 6 km, Ringe in Knoten, oben Norden. <span style="color:#ffb020;font-weight:800">0–1 km</span> · <span style="color:#38bdf8;font-weight:800">1–3 km</span> · <span style="color:#c084fc;font-weight:800">3–6 km</span> · <b style="color:#ff4d4d">✕ Bunkers-Zellbewegung</b></p>
 <canvas id="hodo" width="700" height="700"></canvas>
 <div class="explain" id="hodoText"></div></div>
 <div class="card"><h2>Profil je Höhe</h2><div class="srow"><small>Druck</small><small>Temp.</small><small>Taupunkt</small><small>Wind</small></div><div id="profileList"></div></div></div>
@@ -111,7 +106,10 @@ input[type=range]{width:100%;accent-color:#ff7a00}
 var curPlace='Saalfeld',curLat=50.65,curLon=11.35,loadToken=0,profile=[],parcelPts=[],cinNow=0,freezeNow=null,inversionNow='',surfWind={ws:0,wd:0},surfT=0,dewNow=0,boundaryNow=0,groundZ=0,stormUV=null;
 var stpNow=0,scpNow=0,lapse03=0,lapse75=0,pwatNow=0,lfcNow=null,elNow=null,radarMap=null,radarLayer=null,leafletReady=false,radarFrames=[],radarHost='',frameIndex=0,playTimer=null,cellLayers=[];
 var shearNow=0,shear1Now=0,srhNow=0,srh3Now=0,lclNow=9999,capeSB=0,capeML=0,capeMU=0,surfP=1000,elevNow=null,LEVELS=[1000,975,950,925,900,850,800,700];
-var INFO={'SB-CAPE':'Bodennahes CAPE, Luft direkt vom Boden, selbst integriert.','ML-CAPE':'CAPE des Mittels der untersten 100 hPa.','MU-CAPE':'CAPE des energiereichsten Pakets der untersten 300 hPa.','Scherung 0-1 km':'Windänderung Boden bis exakt 1 km über Grund.','Scherung 0-6 km':'Windänderung Boden bis exakt 6 km über Grund.','CIN':'Deckel, selbst integriert bis zum LFC.','LCL-Höhe':'Wolkenbasis über Grund.','Taupunkt':'Ab 16° schwül.','SRH 0-1 km':'Mit Bunkers-Zellbewegung gerechnet.','SRH 0-3 km':'Mit Bunkers-Zellbewegung gerechnet.','STP':'Tornado-Parameter.','SCP':'Superzellen-Parameter.','PWAT':'Wasser in der Luftsäule.','Lapse Rate 0-3 km':'Temperaturabnahme Boden bis 700 hPa.','Lapse Rate 700-500':'Temperaturabnahme 700 bis 500 hPa.','Grenzschicht':'Durchmischte Bodenschicht.'};
+var riseMin=480,setMin=1020,nowMin=720;
+function isTwilight(){return(nowMin>=setMin-20&&nowMin<=setMin+40)||(nowMin>=riseMin-40&&nowMin<=riseMin+20)}
+function isReallyDark(){return nowMin>setMin+40||nowMin<riseMin-40}
+var INFO={'SB-CAPE':'Bodennahes CAPE, Paket vom Boden mit Messwerten, selbst integriert.','ML-CAPE':'CAPE der physikalisch gemischten untersten 100 hPa.','MU-CAPE':'CAPE des energiereichsten Pakets der untersten 300 hPa.','Scherung 0-1 km':'Windänderung Boden bis exakt 1 km über Grund.','Scherung 0-6 km':'Windänderung Boden bis exakt 6 km über Grund.','CIN':'Negative Auftriebsfläche bis zum LFC.','LCL-Höhe':'Kondensationsniveau nach Bolton, Wolkenbasis über Grund.','Taupunkt':'Ab 16° schwül.','SRH 0-1 km':'Mit Bunkers-Zellbewegung gerechnet.','SRH 0-3 km':'Mit Bunkers-Zellbewegung gerechnet.','STP':'Tornado-Parameter, vereinfachte SPC-Form.','SCP':'Superzellen-Parameter, vereinfachte SPC-Form.','PWAT':'Wasser in der Luftsäule.','Lapse Rate 0-3 km':'Temperaturabnahme Boden bis exakt 3 km über Grund.','Lapse Rate 700-500':'Temperaturabnahme 700 bis 500 hPa.','Grenzschicht':'Durchmischte Bodenschicht, Modellwert.'};
 function el(id){return document.getElementById(id)}
 function showInfo(n){el('infoTitle').textContent=n;el('infoText').textContent=INFO[n]||'';el('infoModal').style.display='block'}
 function showView(v){['start','radar','wetter','sounding'].forEach(function(n){el('view-'+n).className='view'+(n==v?' on':'');el('nav-'+n).className=n==v?'on':''});
@@ -129,10 +127,14 @@ function dewFromRH(t,rh){rh=Math.max(1,Math.min(100,rh||50));var a=17.625,b=243.
 function heightOf(p){return Math.round(44330*(1-Math.pow(p/1013,.19)))}
 function amp(v,y,r){return v>=r?'#ef4444':v>=y?'#eab308':'#22c55e'}
 function thetaE(t,td,p){var T=t+273.15,Td=td+273.15,e=6.112*Math.exp(17.67*td/(td+243.5)),q=.622*e/(p-.378*e);var Tl=1/(1/(Td-56)+Math.log(T/Td)/800)+56;return T*Math.pow(1000/p,.2854*(1-.28*q))*Math.exp((3.376/Tl-.00254)*q*1000*(1+.81*q))}
-function moistRate(t,p){var T=t+273.15,es=6.112*Math.exp(17.67*t/(t+243.5)),qs=.622*es/(p-.378*es);return 9.81*(1+2.5e6*qs/(287*T))/(1004+2.5e6*2.5e6*qs*.622/(287*T*T))}
+function moistRate(t,p){var T=t+273.15,es=6.112*Math.exp(17.67*t/(t+243.5)),qs=.622*es/(p-.378*es);return 9810*(1+2.5e6*qs/(287*T))/(1004+2.5e6*2.5e6*qs*.622/(287*T*T))}
 function envAt(z){var lv=profile;if(z<=lv[0].z)return lv[0];if(z>=lv[lv.length-1].z)return lv[lv.length-1];
 for(var i=0;i<lv.length-1;i++){var a=lv[i],b=lv[i+1];if(z>=a.z&&z<=b.z){var f=(z-a.z)/Math.max(1,b.z-a.z);return{t:a.t+(b.t-a.t)*f,td:a.td+(b.td-a.td)*f,p:a.p+(b.p-a.p)*f}}}return lv[lv.length-1]}
-function parcelCAPE(t0,td0,p0,z0){var lclZ=z0+Math.max(0,(t0-td0)*125),pts=[],cape=0,cin=0,lfc=null,elx=null;
+function parcelCAPE(t0,td0,p0,z0){var T=t0+273.15,Td=td0+273.15;
+var Tlcl=1/(1/(Td-56)+Math.log(T/Td)/800)+56;
+var pLcl=p0*Math.pow(Tlcl/T,3.5);
+var lclZ=z0+Math.max(0,287*((T+Tlcl)/2)/9.81*Math.log(p0/pLcl));
+var pts=[],cape=0,cin=0,lfc=null,elx=null;
 function tv(t,td,p){var ee=6.112*Math.exp(17.67*td/(td+243.5)),q=.622*ee/(p-.378*ee);return(t+273.15)*(1+.61*q)}
 var tp=t0,z=z0,dz=50;
 while(z<profile[profile.length-1].z){var e=envAt(z);var tdP=z<lclZ?td0-1.8*(z-z0)/1000:tp;
@@ -146,8 +148,17 @@ for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1];if(groundZ+h>=a.z&&groun
 var last=pts[pts.length-1];return uv(last.ws,last.wd)}
 function computeAll(){groundZ=elevNow!=null?elevNow:profile[0].z-120;
 var sb=parcelCAPE(surfT,dewNow,surfP,groundZ);
-var low=profile.filter(function(r){return r.p>=surfP-100&&r.z>=groundZ});if(!low.length)low=[profile[0]];
-var ml=parcelCAPE(low.reduce(function(s,r){return s+r.t},0)/low.length,low.reduce(function(s,r){return s+r.td},0)/low.length,surfP,groundZ);
+var mix=[{p:surfP,t:surfT,td:dewNow}].concat(profile.filter(function(r){return r.p<surfP&&r.p>=surfP-100&&r.z>=groundZ}));
+mix.sort(function(a,b){return b.p-a.p});
+function thetaOf(t,p){return(t+273.15)*Math.pow(1000/p,.2854)}
+function qOf(td,p){var e=6.112*Math.exp(17.67*td/(td+243.5));return .622*e/(p-.378*e)}
+var thInt=0,qInt=0,dpSum=0,mi;
+for(mi=0;mi<mix.length-1;mi++){var ma=mix[mi],mb=mix[mi+1],dp=ma.p-mb.p;if(dp<=0)continue;
+thInt+=(thetaOf(ma.t,ma.p)+thetaOf(mb.t,mb.p))/2*dp;qInt+=(qOf(ma.td,ma.p)+qOf(mb.td,mb.p))/2*dp;dpSum+=dp}
+var thetaML=dpSum?thInt/dpSum:thetaOf(surfT,surfP),qML=dpSum?qInt/dpSum:qOf(dewNow,surfP);
+var tML=thetaML*Math.pow(surfP/1000,.2854)-273.15;
+var eML=qML*surfP/(.622+qML),lnE=Math.log(eML/6.112),tdML=243.5*lnE/(17.67-lnE);
+var ml=parcelCAPE(tML,Math.min(tdML,tML),surfP,groundZ);
 var best=profile[0],bv=-1;profile.filter(function(r){return r.p>=surfP-300&&r.z>=groundZ}).forEach(function(r){var v=thetaE(r.t,r.td,r.p);if(v>bv){bv=v;best=r}});
 var mu=best.p==profile[0].p?sb:parcelCAPE(best.t,best.td,best.p,best.z);
 capeSB=sb.cape;capeML=ml.cape;capeMU=Math.max(sb.cape,ml.cape,mu.cape);
@@ -162,7 +173,7 @@ function srhTo(top){var s=0,prev=w0;for(var hh=250;hh<=top;hh+=250){var ww=windA
 srhNow=srhTo(1000);srh3Now=srhTo(3000);
 pwatNow=0;for(var i=0;i<profile.length-1;i++){var a=profile[i],b=profile[i+1];if(b.p>surfP)continue;function q(r){var e=6.112*Math.exp(17.67*r.td/(r.td+243.5));return .622*e/(r.p-.378*e)}pwatNow+=(q(a)+q(b))/2*(a.p-b.p)*100/9.81}
 pwatNow=Math.round(pwatNow);var p700=profile.filter(function(r){return r.p==700})[0],p500=profile.filter(function(r){return r.p==500})[0];
-lapse03=Math.round((surfT-p700.t)/((p700.z-groundZ)/1000)*10)/10;lapse75=Math.round((p700.t-p500.t)/((p500.z-p700.z)/1000)*10)/10;
+lapse03=Math.round((surfT-envAt(groundZ+3000).t)/3*10)/10;lapse75=Math.round((p700.t-p500.t)/((p500.z-p700.z)/1000)*10)/10;
 var sm=shearNow/1.944,lt=lclNow>2000?0:Math.min(1,(2000-lclNow)/1000),ct=cinNow<-200?0:Math.min(1,(200+cinNow)/150);
 stpNow=Math.round((capeML/1500)*lt*(Math.max(0,srhNow)/150)*Math.min(1.5,sm/20)*ct*10)/10;
 scpNow=sm<10?0:Math.round((capeMU/1000)*(Math.max(0,srh3Now)/50)*Math.min(1,sm/20)*10)/10}
@@ -179,8 +190,13 @@ ctx.lineWidth=1;var labels={'Boden':1,925:1,850:1,700:1,500:1};
 pts.forEach(function(r){var a=XY(r);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(a[0],a[1],7,0,7);ctx.fill();if(labels[r.p]){ctx.font='bold 21px system-ui';ctx.fillText(r.p,a[0]+11,a[1]-9)}});
 if(stormUV){var mx=cx+stormUV[0]*1.944*scale,my=cy-stormUV[1]*1.944*scale;ctx.strokeStyle='#ff4d4d';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(mx-14,my-14);ctx.lineTo(mx+14,my+14);ctx.moveTo(mx+14,my-14);ctx.lineTo(mx-14,my+14);ctx.stroke()}
 var p900=profile.filter(function(r){return r.p==900})[0],turn=((p900.wd-surfWind.wd+540)%360)-180;
-var turnTxt=Math.abs(turn)<20?'Der Wind dreht mit der Höhe kaum, die Linie bleibt fast gerade.':turn>0?'Der Wind dreht mit der Höhe nach rechts, die Linie biegt sich im Uhrzeigersinn. Das begünstigt rotierende Gewitter.':'Der Wind dreht mit der Höhe nach links, das ist für rotierende Gewitter ungünstig.';
-el('hodoText').innerHTML='<b>So lesen Sie das:</b> '+turnTxt+'<br>Scherung unten 0–1 km: <b>'+shear1Now+' kt</b>, gesamt 0–6 km: <b>'+shearNow+' kt</b>. '+(shearNow>=40?'Das ist starke Scherung, Superzellen sind möglich.':shearNow>=25?'Das ist mäßige Scherung, organisierte Gewitter sind möglich.':'Das ist schwache Scherung, Gewitter bleiben eher kurzlebig.')+'<br>SRH 0–1 km: <b>'+srhNow+' m²/s²</b>, 0–3 km: <b>'+srh3Now+' m²/s²</b>.'+(srhNow<0?' Negativ heißt: Drehung ungünstig.':'')}
+var moveDir=Math.round((Math.atan2(-stormUV[0],-stormUV[1])*180/Math.PI+360)%360),moveKt=Math.round(Math.hypot(stormUV[0],stormUV[1])*1.944);
+el('hodoText').innerHTML='<b>Analyse:</b> Scherung 0–1 km <b>'+shear1Now+' kt</b>, 0–6 km <b>'+shearNow+' kt</b>. '+
+(shearNow>=40?'Starke Tiefenscherung, Superzellen möglich.':shearNow>=25?'Mäßige Tiefenscherung, organisierte Multizellen möglich.':'Schwache Tiefenscherung, Zellen eher kurzlebig.')+'<br>'+
+'Winddrehung Boden bis 900 hPa: <b>'+Math.round(turn)+'°</b> '+(Math.abs(turn)<20?'(kaum Drehung, gerader Hodograph).':turn>0?'(Rechtsdrehung, gekrümmter Hodograph, günstig für Rotation).':'(Linksdrehung, ungünstig für Rotation).')+'<br>'+
+'SRH 0–1 km <b>'+srhNow+' m²/s²</b>, 0–3 km <b>'+srh3Now+' m²/s²</b>. '+
+(srhNow>=150?'Hohe bodennahe Helizität, Tornadopotenzial bei passender Instabilität erhöht.':srhNow>=75?'Mäßige bodennahe Helizität.':'Geringe bodennahe Helizität.')+'<br>'+
+'Zellbewegung nach Bunkers: aus <b>'+moveDir+'°</b> mit <b>'+moveKt+' kt</b>.'}
 function drawSounding(){var cv=el('skew');if(!profile.length)return;var ctx=cv.getContext('2d'),W=700,H=1120;ctx.clearRect(0,0,W,H);ctx.fillStyle='#071c34';ctx.fillRect(0,0,W,H);
 function X(t,p){return 72+(t+45)/82*(W-150)+(Math.log(1000)-Math.log(p))*28}
 function Y(p){return 40+(Math.log(1000)-Math.log(p))/(Math.log(1000)-Math.log(300))*(H-110)}
@@ -217,9 +233,19 @@ el('profileList').innerHTML=profile.map(function(r){return'<div class="srow"><sp
 var rows=[['SB-CAPE',capeSB+' J/kg'],['ML-CAPE',capeML+' J/kg'],['MU-CAPE',capeMU+' J/kg'],['CIN',cinNow+' J/kg'],['LCL-Höhe',lclNow+' m'],['Taupunkt',Math.round(dewNow)+' °C'],['Scherung 0-1 km',shear1Now+' kt'],['Scherung 0-6 km',shearNow+' kt'],['SRH 0-1 km',srhNow+' m²/s²'],['SRH 0-3 km',srh3Now+' m²/s²'],['STP',stpNow.toString().replace('.',',')],['SCP',scpNow.toString().replace('.',',')],['PWAT',pwatNow+' mm'],['Lapse Rate 0-3 km',lapse03.toString().replace('.',',')],['Lapse Rate 700-500',lapse75.toString().replace('.',',')],['Grenzschicht',boundaryNow+' m'],['Nullgradgrenze',(freezeNow==null?'--':freezeNow)+' m'],['LFC / EL',(lfcNow==null?'--':lfcNow)+' / '+(elNow==null?'--':elNow)+' m']];
 el('soundingParams').innerHTML=rows.map(function(x){return'<div class="box">'+(INFO[x[0]]?'<span class="qmark" onclick="showInfo(\''+x[0]+'\')">?</span>':'')+'<b style="font-size:16px">'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('');
 var gap=Math.round(surfT-dewNow);
-el('skewExplain').innerHTML='<b>So lesen Sie das:</b> Liegt die weiße Linie rechts von der roten, ist das Luftpaket wärmer und steigt von allein, das ist die gelbe CAPE-Fläche. Liegt Weiß links von Rot, bremst die Luft, das ist der blaue Deckel CIN.<br>'+
-(capeMU<100?'Aktuell gibt es <b>kaum gelbe Fläche</b>, also kaum Auftrieb für Gewitter.':capeMU<800?'Aktuell gibt es <b>etwas gelbe Fläche</b>, Schauer sind möglich.':'Aktuell gibt es <b>deutlich gelbe Fläche</b>, kräftige Gewitter sind möglich.')+'<br>'+
-'Wolkenbasis LCL bei <b>'+lclNow+' m</b> über Grund, '+(lclNow<1000?'das ist niedrig und günstig für Gewitter.':'das ist eher hoch.')+' Abstand Temperatur zu Taupunkt unten: <b>'+gap+' Grad</b>, '+(gap<=3?'die Luft unten ist feucht.':gap<=7?'die Luft unten ist mäßig feucht.':'die Luft unten ist trocken.')+'<br>'+inversionNow;
+var verdict=capeMU<100?'Keine nennenswerte Instabilität. Konvektion ist nicht zu erwarten.':capeMU<800?'Mäßige Instabilität. Schauer, vereinzelt Gewitter möglich, Organisation begrenzt.':capeMU<2000?'Deutliche Instabilität. Kräftige Gewitter möglich, abhängig von Auslöser und Scherung.':'Hohe Instabilität. Schwere Gewitter möglich, Lage aufmerksam verfolgen.';
+el('skewExplain').innerHTML='<b>Analyse:</b> '+verdict+'<br>'+
+'SB-CAPE <b>'+capeSB+' J/kg</b>, ML-CAPE <b>'+capeML+' J/kg</b>, MU-CAPE <b>'+capeMU+' J/kg</b>, CIN <b>'+cinNow+' J/kg</b>. '+
+(cinNow>-25?'Kein wirksamer Deckel, Auslösung ungehindert möglich.':cinNow>-75?'Schwacher Deckel, Auslösung braucht einen Auslöser wie Front oder Konvergenz.':'Deutlicher Deckel, Konvektion wird unterdrückt, solange er nicht durchbrochen wird.')+'<br>'+
+'LCL <b>'+lclNow+' m</b> über Grund'+(lfcNow!=null?', LFC <b>'+lfcNow+' m</b>, EL <b>'+elNow+' m</b>':', kein LFC, Paket erreicht keinen freien Auftrieb')+'. '+
+(lclNow<1000?'Niedrige Wolkenbasis, günstig für bodennahe Rotation.':lclNow<1500?'Mittlere Wolkenbasis.':'Hohe Wolkenbasis, trockene Grenzschicht, eher Fallböen als Rotation.')+'<br>'+
+'Taupunkt <b>'+Math.round(dewNow)+' °C</b>, Spread <b>'+gap+' K</b>, PWAT <b>'+pwatNow+' mm</b>. '+
+(pwatNow>=35?'Sehr feuchte Luftsäule, Starkregenpotenzial erhöht.':pwatNow>=25?'Feuchte Luftsäule, kräftiger Regen in Zellen möglich.':'Mäßige bis geringe Feuchte in der Säule.')+'<br>'+
+'Lapse Rate 0–3 km <b>'+lapse03.toString().replace('.',',')+' K/km</b>, 700–500 hPa <b>'+lapse75.toString().replace('.',',')+' K/km</b>. '+
+(lapse75>=7?'Steile Abnahme in der mittleren Troposphäre, Hagelpotenzial erhöht.':lapse75>=6?'Mittlere Abnahme in der mittleren Troposphäre.':'Flache Abnahme, Auftrieb in der Höhe begrenzt.')+'<br>'+
+'Scherung 0–1 km <b>'+shear1Now+' kt</b>, 0–6 km <b>'+shearNow+' kt</b>, SRH 0–1 km <b>'+srhNow+' m²/s²</b>, 0–3 km <b>'+srh3Now+' m²/s²</b>. '+
+(shearNow>=40?'Starke Scherung, Superzellen möglich.':shearNow>=25?'Mäßige Scherung, organisierte Multizellen möglich.':'Schwache Scherung, Zellen eher kurzlebig und unorganisiert.')+'<br>'+
+'Nullgradgrenze <b>'+(freezeNow==null?'--':freezeNow)+' m</b> über Grund. '+inversionNow;
 drawHodo()}
 function offsetPoint(lat,lon,km,br){var r=br*Math.PI/180;return[lat+km*Math.cos(r)/111,lon+km*Math.sin(r)/(111*Math.cos(lat*Math.PI/180))]}
 function radarZoom(z){if(radarMap)radarMap.setView(z==6?[51.1,10.4]:[curLat,curLon],z)}
@@ -266,10 +292,10 @@ el('playBtn').textContent='Anhalten';playTimer=setInterval(function(){showFrame(
 var codes={0:['Sonnig','☀️'],1:['Überwiegend sonnig','🌤️'],2:['Teilweise bewölkt','⛅'],3:['Stark bewölkt','☁️'],45:['Nebel','🌫️'],48:['Nebel','🌫️'],51:['Nieselregen','🌦️'],53:['Nieselregen','🌦️'],55:['Nieselregen','🌦️'],61:['Leichter Regen','🌧️'],63:['Regen','🌧️'],65:['Starkregen','🌧️'],71:['Schnee','🌨️'],73:['Schnee','🌨️'],75:['Starker Schnee','❄️'],80:['Schauer','🌦️'],81:['Schauer','🌧️'],82:['Heftige Schauer','⛈️'],85:['Schneeschauer','🌨️'],86:['Schneeschauer','🌨️'],95:['Gewitter','⛈️'],96:['Gewitter mit Hagel','⛈️'],99:['Schweres Gewitter','⛈️']};
 var codesNight={0:['Sternklar','🌙✨'],1:['Sternklar','🌙'],2:['Teilweise bewölkt','🌙☁️'],3:['Stark bewölkt','☁️']};
 function cond(c){return codes[c]||['Bewölkt','☁️']}
-function condAt(c,isDay,cover){if(cover>=85&&c<=2)return['Stark bewölkt','☁️'];if(!isDay&&codesNight[c])return codesNight[c];return cond(c)}
+function condAt(c,isDay,cover){if(cover>=85&&c<=2)return['Stark bewölkt','☁️'];if(isTwilight()&&c<=2)return['Dämmerung','🌇'];if(!isDay&&isReallyDark()&&codesNight[c])return codesNight[c];return cond(c)}
 var fxTimer=null,fxParts=[],fxType='',flash=0;
 function startFx(code,isDay,cover){var cv=el('fx'),hero=el('hero');cv.width=hero.offsetWidth;cv.height=hero.offsetHeight;
-fxType=code>=95?'storm':code>=71&&code<=86?'snow':code>=51?'rain':!isDay&&cover<60?'stars':'';
+fxType=code>=95?'storm':code>=71&&code<=86?'snow':code>=51?'rain':isReallyDark()&&cover<60?'stars':'';
 fxParts=[];var n=fxType=='rain'||fxType=='storm'?60:fxType=='snow'?50:fxType=='stars'?70:0,i;
 for(i=0;i<n;i++)fxParts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,s:1+Math.random()*2,r:1+Math.random()*2});
 if(fxTimer)cancelAnimationFrame(fxTimer);
@@ -283,7 +309,7 @@ else if(fxType=='stars'){ctx.fillStyle='rgba(255,255,255,'+(.4+Math.random()*.6)
 if(p.y>cv.height){p.y=-10;p.x=Math.random()*cv.width}});
 if(fxType)fxTimer=requestAnimationFrame(draw)}
 if(fxType)draw();else cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
-function setAmbience(code,hour,cover,isDay){var bg=!isDay?'linear-gradient(180deg,#050a22,#101f49 55%,#16294d)':code>=95?'linear-gradient(180deg,#232b3a,#3d4a5e 55%,#1c2636)':code>=51?'linear-gradient(180deg,#43536a,#72849c 55%,#33475e)':cover>=70?'linear-gradient(180deg,#66798e,#93a5b6 55%,#33475e)':cover>=30?'linear-gradient(180deg,#5d94cf,#9db8cc 58%,#4a657a)':'linear-gradient(180deg,#2e7fd2,#7db9ea 55%,#2e5a7a)';
+function setAmbience(code,hour,cover,isDay){var bg=isTwilight()?'linear-gradient(180deg,#2b3a67,#7a4a6b 45%,#e07a3f 78%,#3a2b4d)':isReallyDark()?'linear-gradient(180deg,#050a22,#101f49 55%,#16294d)':code>=95?'linear-gradient(180deg,#232b3a,#3d4a5e 55%,#1c2636)':code>=51?'linear-gradient(180deg,#43536a,#72849c 55%,#33475e)':cover>=70?'linear-gradient(180deg,#66798e,#93a5b6 55%,#33475e)':cover>=30?'linear-gradient(180deg,#5d94cf,#9db8cc 58%,#4a657a)':'linear-gradient(180deg,#2e7fd2,#7db9ea 55%,#2e5a7a)';
 el('hero').style.background=bg;el('cover').textContent=Math.round(cover)+'%';startFx(code,isDay,cover)}
 function rainChance(code,mm,prob){var b=code>=95?85:code>=80?65:code>=71?75:code>=61?85:code>=51?65:0;return Math.min(100,Math.max(b,mm>2?95:mm>.5?85:mm>.1?70:mm>0?50:0,prob||0))}
 function dwdCode(w,cover){w=w.condition||w.icon||'';return w=='fog'?45:w=='thunderstorm'?95:w=='hail'?96:w=='snow'?73:w=='rain'?63:w=='dry'?(cover<15?0:cover<55?2:3):null}
@@ -301,6 +327,7 @@ var hour=+c.time.slice(11,13),day=Math.floor(now/24),vis=d.hourly.visibility?d.h
 if(code==45||code==48)code=c.cloud_cover>=55?3:2;
 surfWind={ws:c.wind_speed_10m,wd:c.wind_direction_10m||0};surfT=c.temperature_2m;
 surfP=c.surface_pressure||1000;elevNow=(d.elevation!=null?d.elevation:null);
+riseMin=+d.daily.sunrise[day].slice(11,13)*60+ +d.daily.sunrise[day].slice(14,16);setMin=+d.daily.sunset[day].slice(11,13)*60+ +d.daily.sunset[day].slice(14,16);nowMin=hour*60+ +c.time.slice(14,16);
 setAmbience(code,hour,c.cloud_cover,c.is_day);
 el('temp').textContent=Math.round(c.temperature_2m)+'°';
 el('cond').textContent=condAt(code,c.is_day,c.cloud_cover)[1]+' '+condAt(code,c.is_day,c.cloud_cover)[0]+' · '+hour+' Uhr';
@@ -328,12 +355,12 @@ var z=d.hourly['geopotential_height_'+p+'hPa']&&d.hourly['geopotential_height_'+
 return{p:p,t:t,td:Math.min(td,t),z:z,ws:d.hourly['wind_speed_'+p+'hPa'][now]||0,wd:d.hourly['wind_direction_'+p+'hPa'][now]||0}}).filter(function(r){return r.t!=null});
 groundZ=elevNow!=null?elevNow:profile[0].z-120;
 freezeNow=d.hourly.freezing_level_height&&d.hourly.freezing_level_height[now]!=null?Math.max(0,Math.round(d.hourly.freezing_level_height[now]-groundZ)):null;
-inversionNow='Keine deutliche Inversion unten.';for(i=0;i<Math.min(10,profile.length-1);i++)if(profile[i+1].t>profile[i].t+.5){inversionNow='Inversion '+profile[i].p+'–'+profile[i+1].p+' hPa, das wirkt wie ein Deckel.';break}
+inversionNow='Keine deutliche Inversion in der Grenzschicht.';for(i=0;i<Math.min(10,profile.length-1);i++)if(profile[i+1].t>profile[i].t+.5){inversionNow='Inversion '+profile[i].p+'–'+profile[i+1].p+' hPa, stabilisierende Schicht.';break}
 computeAll();drawSounding();
 var next=d.hourly.precipitation[now+1]||0,chance=rainChance(d.hourly.weather_code[now+1],next,d.hourly.precipitation_probability?d.hourly.precipitation_probability[now+1]:0);
 var rows=[['SB-CAPE',capeSB+' J/kg',amp(capeSB,500,1500)],['ML-CAPE',capeML+' J/kg',amp(capeML,500,1500)],['MU-CAPE',capeMU+' J/kg',amp(capeMU,800,2000)],['Scherung 0-1 km',shear1Now+' kt',amp(shear1Now,10,20)],['Scherung 0-6 km',shearNow+' kt',amp(shearNow,25,40)],['Regen nächste Std.',chance+'%',amp(chance,40,70)]];
 el('params').innerHTML=rows.map(function(x){return'<div class="box"><span class="qmark" onclick="showInfo(\''+x[0]+'\')">?</span><div class="dot" style="background:'+x[2]+';box-shadow:0 0 12px '+x[2]+'"></div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('');
-var lage=capeMU>=1000&&(shearNow>=30||stpNow>=1)?'Kräftige Gewitter sind möglich. Radar im Blick behalten.':capeMU>=500||chance>=60?'Schauer oder Gewitter sind möglich, keine ausgeprägte Unwetterlage.':'Kaum Gewitterenergie, keine besondere Gefahr erkennbar.';
+var lage=capeMU>=1000&&(shearNow>=30||stpNow>=1)?'Kräftige Gewitter sind möglich. Radar im Blick behalten.':capeMU>=500||chance>=60?'Schauer oder Gewitter sind möglich, keine ausgeprägte Unwetterlage.':'Keine nennenswerte konvektive Lage.';
 el('radarParams').innerHTML=[['Niederschlag jetzt',(c.precipitation||0).toFixed(1).replace('.',',')+' mm'],['Nächste Stunde',next.toFixed(1).replace('.',',')+' mm'],['Regen-Chance',chance+'%'],['Wind',Math.round(c.wind_speed_10m)+' km/h'],['Bewölkung',Math.round(c.cloud_cover)+'%'],['Sicht',visTxt(vis)]]
 .map(function(x){return'<div class="box"><b style="font-size:17px">'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('');
 var base='In '+name+' ist es '+condAt(code,c.is_day,c.cloud_cover)[0].toLowerCase()+' bei '+Math.round(c.temperature_2m)+' °C. '+lage;
@@ -346,7 +373,7 @@ el('cond').textContent=condAt(dc,c.is_day,dcov)[1]+' '+condAt(dc,c.is_day,dcov)[
 if(el('nowIcon'))el('nowIcon').textContent=condAt(dc,c.is_day,dcov)[1];
 if(w.wind_speed!=null)el('wind').textContent=Math.round(w.wind_speed)+' km/h';
 if(w.relative_humidity!=null)el('hum').textContent=Math.round(w.relative_humidity)+'%';
-if(w.visibility!=null)el('vis').textContent=visTxt(w.visibility);
+if(w.visibility!=null){el('vis').textContent=visTxt(w.visibility);el('radarParams').innerHTML=el('radarParams').innerHTML.replace('>--<','>'+visTxt(w.visibility)+'<');el('dayDetails').innerHTML=el('dayDetails').innerHTML.replace('>--<','>'+visTxt(w.visibility)+'<')}
 if(w.temperature!=null&&w.dew_point!=null){surfT=w.temperature;dewNow=w.dew_point;computeAll();drawSounding();
 var rr=[['SB-CAPE',capeSB+' J/kg',amp(capeSB,500,1500)],['ML-CAPE',capeML+' J/kg',amp(capeML,500,1500)],['MU-CAPE',capeMU+' J/kg',amp(capeMU,800,2000)],['Scherung 0-1 km',shear1Now+' kt',amp(shear1Now,10,20)],['Scherung 0-6 km',shearNow+' kt',amp(shearNow,25,40)],['Regen nächste Std.',chance+'%',amp(chance,40,70)]];
 el('params').innerHTML=rr.map(function(x){return'<div class="box"><span class="qmark" onclick="showInfo(\''+x[0]+'\')">?</span><div class="dot" style="background:'+x[2]+';box-shadow:0 0 12px '+x[2]+'"></div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('')}
@@ -364,7 +391,7 @@ if(leafletReady){draw();return}
 var css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
 var js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=function(){leafletReady=true;draw()};document.body.appendChild(js)}
 function pickHour(elm,code,hour,temp,cover,isDay,isNow,wind){Array.prototype.forEach.call(el('hours').children,function(x){x.className=''});elm.className='on';
-setAmbience(code,hour,cover,isDay);el('temp').textContent=temp+'°';
+nowMin=hour*60;setAmbience(code,hour,cover,isDay);el('temp').textContent=temp+'°';
 el('cond').textContent=condAt(code,isDay,cover)[1]+' '+condAt(code,isDay,cover)[0]+' · '+hour+' Uhr';
 el('wind').textContent=wind+' km/h';el('liveLabel').textContent=isNow?'Aktuell':'Vorschau';el('clock').textContent='· '+hour+':00 Uhr';window.scrollTo(0,0)}
 function searchPlace(){var q=el('q').value.trim();if(!q)return;
