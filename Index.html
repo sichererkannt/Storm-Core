@@ -21,8 +21,6 @@ button{background:linear-gradient(135deg,#ffb020,#ff6a00);color:#fff;border:0;bo
 .meta{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.55);display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px}
 .meta small{text-transform:uppercase;font-size:10px;margin-right:4px}.meta b{color:#ffb020;font-size:15px}
 .card{margin:14px;background:linear-gradient(150deg,rgba(18,58,102,.96),rgba(7,28,52,.96));border:1px solid rgba(125,211,252,.28);border-radius:26px;padding:18px;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.5)}
-#riskBanner{margin:14px;border-radius:26px;padding:20px;text-align:center;border:1px solid rgba(255,255,255,.5);box-shadow:0 18px 45px rgba(0,0,0,.5)}
-#riskBanner .big{font-size:30px;font-weight:950;line-height:1.15}#riskBanner p{margin-top:6px;line-height:1.45}
 .hours{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center;gap:5px;font-size:13px}
 .hours div{cursor:pointer;padding:9px 2px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);min-width:0}
 .hours div.on{background:rgba(255,140,0,.35);outline:1px solid #ff8a1e}.hours b{font-size:20px}.rain{color:#38bdf8}
@@ -61,7 +59,6 @@ input[type=range]{width:100%;accent-color:#ff7a00}
 </div></section>
 
 <div class="view on" id="view-start">
-<div id="riskBanner" style="background:linear-gradient(135deg,#14532d,#166534)"><div class="big" id="riskTitle">⏳ Lage wird geprüft …</div><p id="riskText"></p></div>
 <div class="card"><p style="color:#bcd7f5;margin-bottom:8px">Nächste Stunden:</p><div class="hours" id="hours"></div></div>
 <div class="card"><h2>⚡ Die wichtigsten Werte · <span id="pname">Saalfeld</span></h2>
 <p style="color:#bcd7f5;margin-top:4px">Grün ruhig, Gelb erhöht, Rot stark. Details im Sounding.</p>
@@ -283,13 +280,10 @@ calcIndices();drawSounding();
 var next=d.hourly.precipitation[now+1]||0,chance=rainChance(d.hourly.weather_code[now+1],next,d.hourly.precipitation_probability[now+1]);
 var rows=[['ML-CAPE',capeML+' J/kg',amp(capeML,500,1500)],['MU-CAPE',capeMU+' J/kg',amp(capeMU,800,2000)],['Scherung 0-6 km',shearNow+' kt',amp(shearNow,25,40)],['SRH 0-1 km',srhNow+' m²/s²',amp(srhNow,75,150)],['STP',stpNow.toString().replace('.',','),amp(stpNow,1,3)],['Regen nächste Std.',chance+'%',amp(chance,40,70)]];
 el('params').innerHTML=rows.map(function(x){return'<div class="box"><span class="qmark" onclick="showInfo(\''+x[0]+'\')">?</span><div class="dot" style="background:'+x[2]+';box-shadow:0 0 12px '+x[2]+'"></div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('');
-var banner=el('riskBanner');
-if(capeMU>=1000&&(shearNow>=30||stpNow>=1)){banner.style.background='linear-gradient(135deg,#7f1d1d,#dc2626)';el('riskTitle').textContent='🔴 Achtung, da ist was los';el('riskText').textContent='Kräftige Gewitter sind möglich. Radar und Zellen im Blick behalten.'}
-else if(capeMU>=500||stpNow>=0.5||chance>=60){banner.style.background='linear-gradient(135deg,#713f12,#d97706)';el('riskTitle').textContent='🟡 Etwas los, erhöhtes Risiko';el('riskText').textContent='Schauer oder Gewitter sind möglich, aber keine ausgeprägte Unwetterlage.'}
-else{banner.style.background='linear-gradient(135deg,#14532d,#16a34a)';el('riskTitle').textContent='🟢 Ruhige Lage';el('riskText').textContent='Kaum Gewitterenergie, keine besondere Gefahr erkennbar.'}
+var lage=capeMU>=1000&&(shearNow>=30||stpNow>=1)?'Kräftige Gewitter sind möglich. Radar und Zellen im Blick behalten.':capeMU>=500||stpNow>=0.5||chance>=60?'Schauer oder Gewitter sind möglich, keine ausgeprägte Unwetterlage.':'Kaum Gewitterenergie, keine besondere Gefahr erkennbar.';
 el('radarParams').innerHTML=[['Niederschlag jetzt',(c.precipitation||0).toFixed(1).replace('.',',')+' mm'],['Nächste Stunde',next.toFixed(1).replace('.',',')+' mm'],['Regen-Chance',chance+'%'],['Wind',Math.round(c.wind_speed_10m)+' km/h'],['Bewölkung',Math.round(c.cloud_cover)+'%'],['Sicht',visTxt(vis)]]
 .map(function(x){return'<div class="box"><b style="font-size:17px">'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('');
-var base='In '+name+' ist es '+condAt(code,c.is_day,c.cloud_cover)[0].toLowerCase()+' bei '+Math.round(c.temperature_2m)+' °C. '+el('riskText').textContent;
+var base='In '+name+' ist es '+condAt(code,c.is_day,c.cloud_cover)[0].toLowerCase()+' bei '+Math.round(c.temperature_2m)+' °C. '+lage;
 el('report').textContent=base;
 fetch('https://api.brightsky.dev/current_weather?lat='+lat+'&lon='+lon).then(function(r){return r.json()}).then(function(b){
 if(token!=loadToken||!b.weather)return;var w=b.weather,dc=dwdCode(w,w.cloud_cover),dcov=w.cloud_cover!=null?w.cloud_cover:c.cloud_cover;if(dc==null)return;
