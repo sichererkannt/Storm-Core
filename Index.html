@@ -35,9 +35,13 @@ button{background:linear-gradient(135deg,#ffb020,#ff6a00);color:#fff;border:0;bo
 .row{display:grid;grid-template-columns:92px 44px 1fr 88px;align-items:center;gap:6px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:14px}
 .row .icon{text-align:center;font-size:22px}.row small{color:#bcd7f5}
 .srow{display:grid;grid-template-columns:74px 62px 62px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.14);font-size:14px;text-align:center}.srow b{color:#ffb020}.srow small{color:#bcd7f5}
+.riskBtns{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.riskBtns button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);font-size:13px}
+.riskBtns button.on{background:linear-gradient(135deg,#ffb020,#ff6a00)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin:8px 0}.legend span{padding:5px 9px;border-radius:999px;color:#000;font-weight:800}
+#radarSlider{width:100%;accent-color:#ff7a00}
 </style></head><body>
 <section class="hero" id="hero"><canvas id="fx"></canvas>
-<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE · V71</div>
+<div class="logo">⚡ STORM<span>CORE</span></div><div class="sub">BY TRAUTE · V72</div>
 <div class="search"><input id="q" placeholder="Ort eingeben"><button onclick="searchPlace()">Suchen</button><button onclick="gps()">◎ GPS</button></div>
 <div class="glass"><h1 id="place">Saalfeld</h1><div id="region">Thüringen, Deutschland</div>
 <div class="live">● <b id="liveLabel">Aktuell</b> <span id="clock"></span></div>
@@ -50,9 +54,20 @@ button{background:linear-gradient(135deg,#ffb020,#ff6a00);color:#fff;border:0;bo
 <div class="card"><h2>Atmosphärische Kennwerte · <span id="pname">Saalfeld</span></h2><div class="grid" id="params"></div></div>
 <div class="card"><h2>Lageeinschätzung</h2><p id="report" style="line-height:1.55">Wird ausgewertet …</p></div></div>
 <div class="view" id="view-radar">
-<div class="radarHead"><h2>Niederschlagsradar</h2><div>RainViewer · alle 5 Minuten</div>
+<div class="radarHead"><h2>Niederschlagsradar</h2><div>Live-Radar · Risiko-Gebiete · Trapez Zukunft</div>
 <div class="meta"><span><small>Status</small><b id="radarStatus">Bereit</b></span><span><small>Radarzeit</small><b id="radarTime">--:--</b></span></div></div>
-<div class="card"><div id="map"></div><br><button class="wide" onclick="loadRadar()">Radar aktualisieren</button>
+<div class="card"><div id="map"></div>
+<div style="display:flex;gap:8px;align-items:center;margin-top:12px"><button onclick="playRadar()" id="playBtn">▶ Abspielen</button><input id="radarSlider" type="range" min="0" max="0" value="0" oninput="setRadarFrame(+this.value)"></div>
+<div class="riskBtns" id="riskBtns">
+<button data-r="rain" class="on" onclick="setRisk('rain')">🌧 Starkregen</button>
+<button data-r="snow" onclick="setRisk('snow')">❄ Schnee</button>
+<button data-r="hail" onclick="setRisk('hail')">🧊 Hagel</button>
+<button data-r="super" onclick="setRisk('super')">🌪 Superzelle</button>
+<button data-r="wind" onclick="setRisk('wind')">💨 Wind/Sturm</button>
+</div>
+<div class="legend"><span style="background:#22c55e">Grün leicht</span><span style="background:#facc15">Gelb mittel</span><span style="background:#ef4444;color:#fff">Rot stark</span><span style="background:#a855f7;color:#fff">Violett extrem</span></div>
+<p id="riskText" style="line-height:1.55;color:#dbeafe">Risiko wird berechnet …</p><br>
+<button class="wide" onclick="loadRadar()">Radar aktualisieren</button>
 <h3 style="margin-top:16px">Niederschlag an Ihrem Ort</h3><div class="grid" id="radarParams"></div></div></div>
 <div class="view" id="view-wetter">
 <div class="card"><h2>Wettervorhersage · <span id="wname">Saalfeld</span></h2><div id="hourList"></div></div>
@@ -74,6 +89,7 @@ var curPlace='Saalfeld',curLat=50.65,curLon=11.35,token0=0,profile=[],parcelPts=
 var profWind={ws:0,wd:0},surfT=0,dewNow=0,boundaryNow=0,groundZ=0,stormUV=null,stpNow=0,scpNow=0,lapse03=0,lapse75=0,pwatNow=0,lfcNow=null,elNow=null,hailNow=0,hailSize='kein Hagel';
 var shearNow=0,shear1Now=0,srhNow=0,srh3Now=0,lclNow=9999,capeSB=0,capeML=0,capeMU=0,surfP=1000,elevNow=null;
 var riseMin=480,setMin=1020,nowMin=720,viewDate=new Date(),radarMap=null,radarLayer=null,leafletReady=false;
+var radarFrames=[],radarHost='',radarIdx=0,playTimer=null,riskLayer=null,riskType='rain',riskPts=[];
 var sync={wind:0,hum:0,cover:0,vis:null,precip:0,next:0,chance:0,pressure:0,uv:0,rainToday:0,gustToday:0};
 function el(id){return document.getElementById(id)}
 function isTwilight(){return(nowMin>=setMin-20&&nowMin<=setMin+40)||(nowMin>=riseMin-40&&nowMin<=riseMin+20)}
@@ -312,7 +328,7 @@ boxes('radarParams',[['Niederschlag jetzt',mmTxt(sync.precip)],['Nächste Stunde
 boxes('dayDetails',[['Luftdruck',Math.round(sync.pressure)+' hPa'],['Feuchte',Math.round(sync.hum)+'%'],['Sicht',visTxt(sync.vis)],['UV heute max.',sync.uv.toFixed(1).replace('.',',')],['Regen heute',mmTxt(sync.rainToday)],['Böen heute',Math.round(sync.gustToday)+' km/h']])}
 function renderParams(){var rows=[['SB-CAPE',capeSB+' J/kg',amp(capeSB,500,1500)],['ML-CAPE',capeML+' J/kg',amp(capeML,500,1500)],['MU-CAPE',capeMU+' J/kg',amp(capeMU,800,2000)],['Scherung 0-1 km',shear1Now+' kt',amp(shear1Now,10,20)],['Scherung 0-6 km',shearNow+' kt',amp(shearNow,25,40)],['Regen nächste Std.',sync.chance+'%',amp(sync.chance,40,70)]];
 el('params').innerHTML=rows.map(function(x){return'<div class="box"><span class="qmark" onclick="showInfo(\''+x[0]+'\')">?</span><div class="dot" style="background:'+x[2]+';box-shadow:0 0 12px '+x[2]+'"></div><b>'+x[1]+'</b><small>'+x[0]+'</small></div>'}).join('')}
-function load(lat,lon,name,region){token0++;var token=token0;curPlace=name;curLat=lat;curLon=lon;
+function load(lat,lon,name,region){token0++;var token=token0;curPlace=name;curLat=lat;curLon=lon;riskPts=[];
 el('place').textContent=name;el('pname').textContent=name;el('wname').textContent=name;el('sname').textContent=name;el('region').textContent=region||'';
 var prof=[1000,975,950,925,900,875,850,825,800,775,750,700,650,600,550,500,450,400,350,300].map(function(p){
 return'temperature_'+p+'hPa,dew_point_'+p+'hPa,relative_humidity_'+p+'hPa,wind_speed_'+p+'hPa,wind_direction_'+p+'hPa,geopotential_height_'+p+'hPa'}).join(',');
@@ -393,17 +409,68 @@ renderSync();
 if(w.temperature!=null&&w.dew_point!=null){surfT=w.temperature;dewNow=w.dew_point;computeAll();drawSounding();renderParams()}
 var src=b.sources&&b.sources[0];if(src&&src.station_name)el('report').textContent=base+' Messstation DWD: '+src.station_name+'.'}).catch(function(){});
 }).catch(function(){el('cond').textContent='Daten konnten nicht geladen werden.'})}
+function riskColor(l){return['','#22c55e','#facc15','#ef4444','#a855f7'][l]}
+function riskName(l){return['keine','leicht','mittel','stark','extrem'][l]}
+function hazardName(){return{rain:'Starkregen',snow:'Schneefall',hail:'Hagel',super:'Superzelle',wind:'Wind/Sturm'}[riskType]}
+function levelFor(p){if(riskType=='rain')return p.rain>=25?4:p.rain>=10?3:p.rain>=3?2:p.rain>=0.5?1:0;
+if(riskType=='snow')return p.snow>=15?4:p.snow>=7?3:p.snow>=3?2:p.snow>=0.5?1:0;
+if(riskType=='wind')return p.gust>=120?4:p.gust>=90?3:p.gust>=65?2:p.gust>=45?1:0;
+if(riskType=='hail'){var h=hailNow*Math.min(1.6,(p.cape||0)/Math.max(300,capeMU));return h>=80?4:h>=55?3:h>=30?2:h>=12?1:0}
+var s=scpNow*Math.min(1.6,(p.cape||0)/Math.max(300,capeMU));
+return s>=6?4:s>=3?3:s>=1.2?2:s>=0.4?1:0}
+function setRisk(t){riskType=t;Array.prototype.forEach.call(el('riskBtns').children,function(b){b.className=b.getAttribute('data-r')==t?'on':''});drawRisk()}
+function dest(lat,lon,dxKm,dyKm){return[lat+dyKm/111,lon+dxKm/(111*Math.cos(lat*Math.PI/180))]}
+function drawRisk(){if(!radarMap||!riskPts.length)return;
+if(riskLayer)radarMap.removeLayer(riskLayer);riskLayer=L.layerGroup().addTo(radarMap);
+var best=null;
+riskPts.forEach(function(p){p.level=levelFor(p);if(!best||p.level>best.level)best=p;
+if(p.level>0)L.circle([p.lat,p.lon],{radius:14000,color:riskColor(p.level),weight:1,fillColor:riskColor(p.level),fillOpacity:.28})
+.bindPopup(hazardName()+': '+riskName(p.level)+'<br>Regen 3h '+mmTxt(p.rain)+'<br>Schnee 3h '+p.snow.toFixed(1).replace('.',',')+' cm<br>Böen '+Math.round(p.gust)+' km/h<br>CAPE '+Math.round(p.cape)).addTo(riskLayer)});
+if(!best||best.level==0){el('riskText').textContent=hazardName()+': Im Umkreis von etwa 100 km aktuell keine nennenswerte Stufe. Kein Trapez nötig.';return}
+var vx=stormUV?stormUV[0]*3.6:20,vy=stormUV?stormUV[1]*3.6:10;
+var sp=Math.max(12,Math.hypot(vx,vy));vx=vx/sp*Math.min(55,sp);vy=vy/sp*Math.min(55,sp);
+var px=-vy/sp,py=vx/sp,starts=[0,0.5,1,2],widths=[12,20,30,48];
+for(var i=0;i<3;i++){var lvl=Math.max(1,best.level-(i==2?1:0));
+var a=dest(best.lat,best.lon,vx*starts[i]+px*widths[i],vy*starts[i]+py*widths[i]);
+var b=dest(best.lat,best.lon,vx*starts[i]-px*widths[i],vy*starts[i]-py*widths[i]);
+var c=dest(best.lat,best.lon,vx*starts[i+1]-px*widths[i+1],vy*starts[i+1]-py*widths[i+1]);
+var d=dest(best.lat,best.lon,vx*starts[i+1]+px*widths[i+1],vy*starts[i+1]+py*widths[i+1]);
+L.polygon([a,b,c,d],{color:riskColor(lvl),weight:3,fillColor:riskColor(lvl),fillOpacity:.22})
+.bindPopup('Trapez '+hazardName()+'<br>'+(starts[i]*60)+' bis '+(starts[i+1]*60)+' Minuten<br>Stufe: '+riskName(lvl)).addTo(riskLayer);
+var mid=dest(best.lat,best.lon,vx*starts[i+1],vy*starts[i+1]);
+L.marker(mid).bindPopup((starts[i+1]*60)+' Minuten').addTo(riskLayer)}
+var dir=compass((Math.atan2(vx,vy)*180/Math.PI+360)%360);
+el('riskText').innerHTML='<b>'+hazardName()+':</b> Stärkstes Gebiet Stufe <b style="color:'+riskColor(best.level)+'">'+riskName(best.level)+'</b>. Trapez zieht nach <b>'+dir+'</b> mit etwa '+Math.round(sp)+' km/h, Markierungen 30, 60 und 120 Minuten.'}
+function loadRisk(){var lats=[],lons=[],pts=[],i,j;
+for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){var la=curLat+i*0.45,lo=curLon+j*0.7;lats.push(la.toFixed(3));lons.push(lo.toFixed(3));pts.push({lat:la,lon:lo})}
+var url='https://api.open-meteo.com/v1/forecast?latitude='+lats.join(',')+'&longitude='+lons.join(',')+
+'&hourly=precipitation,snowfall,cape,wind_gusts_10m&forecast_days=2&timezone=auto&models=icon_seamless';
+fetch(url).then(function(r){return r.json()}).then(function(d){
+var arr=Array.isArray(d)?d:[d];
+riskPts=pts.map(function(p,idx){var h=arr[idx].hourly,now=new Date().getHours(),rain=0,snow=0,cape=0,gust=0;
+for(var k=now;k<now+3;k++){rain+=h.precipitation[k]||0;snow+=h.snowfall[k]||0;cape=Math.max(cape,h.cape?h.cape[k]||0:0);gust=Math.max(gust,h.wind_gusts_10m[k]||0)}
+p.rain=rain;p.snow=snow;p.cape=cape;p.gust=gust;return p});
+drawRisk()}).catch(function(){el('riskText').textContent='Risiko-Gebiete konnten nicht geladen werden.'})}
+function setRadarFrame(i){if(!radarFrames.length)return;radarIdx=i;var f=radarFrames[i];
+if(radarLayer)radarMap.removeLayer(radarLayer);
+radarLayer=L.tileLayer(radarHost+f.path+'/256/{z}/{x}/{y}/6/1_1.png',{opacity:.72,maxNativeZoom:7,maxZoom:14}).addTo(radarMap);
+if(riskLayer)riskLayer.bringToFront&&riskLayer.bringToFront();
+el('radarSlider').value=i;
+el('radarTime').textContent=new Date(f.time*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'+(i==radarFrames.length-1?' · aktuell':'')}
+function playRadar(){if(playTimer){clearInterval(playTimer);playTimer=null;el('playBtn').textContent='▶ Abspielen';return}
+el('playBtn').textContent='⏸ Stopp';var i=0;setRadarFrame(0);
+playTimer=setInterval(function(){i++;if(i>=radarFrames.length){clearInterval(playTimer);playTimer=null;el('playBtn').textContent='▶ Abspielen';return}setRadarFrame(i)},650)}
 function loadRadar(){el('radarStatus').textContent='Lädt';
-function draw(){if(!radarMap){radarMap=L.map('map',{maxZoom:14}).setView([51.1,10.4],6);
+function draw(){if(!radarMap){radarMap=L.map('map',{maxZoom:14}).setView([curLat,curLon],8);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:14}).addTo(radarMap)}
+radarMap.setView([curLat,curLon],Math.max(7,radarMap.getZoom()));
 setTimeout(function(){radarMap.invalidateSize()},100);
 fetch('https://api.rainviewer.com/public/weather-maps.json').then(function(r){return r.json()}).then(function(rv){
-var frames=rv.radar.past||[],f=frames[frames.length-1];
-if(radarLayer)radarMap.removeLayer(radarLayer);
-radarLayer=L.tileLayer(rv.host+f.path+'/256/{z}/{x}/{y}/6/1_1.png',{opacity:.75,maxNativeZoom:7,maxZoom:14}).addTo(radarMap);
+radarHost=rv.host;radarFrames=rv.radar.past||[];
+el('radarSlider').max=Math.max(0,radarFrames.length-1);
+setRadarFrame(radarFrames.length-1);
 L.marker([curLat,curLon]).addTo(radarMap).bindPopup(curPlace);
-el('radarTime').textContent=new Date(f.time*1000).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
-el('radarStatus').textContent='Aktuell'}).catch(function(){el('radarStatus').textContent='Fehler'})}
+el('radarStatus').textContent='Aktuell';loadRisk()}).catch(function(){el('radarStatus').textContent='Fehler'})}
 if(leafletReady){draw();return}
 var css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
 var js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
